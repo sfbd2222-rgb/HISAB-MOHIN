@@ -1,0 +1,1496 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#0b1f3a" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Hisab" />
+<title>Income Khoroch Hisab</title>
+<style>
+  :root{
+    --navy:#0b1f3a; --navy2:#12305c; --gold:#c9a227; --gold2:#e8c766;
+    --bg:#eef1f7; --card:#ffffff; --ink:#16233a; --muted:#5b6b84; --line:#dbe2ee;
+    --green:#0e7a43; --green-bg:#e3f4ea; --red:#b3261e; --red-bg:#fbe7e5;
+    --amber:#8a5a00; --amber-bg:#fdf0d3; --input:#ffffff;
+    --shadow:0 2px 10px rgba(11,31,58,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1120; --card:#131f36; --ink:#e9eef8; --muted:#9fb0ca; --line:#26375a;
+      --green:#4ade80; --green-bg:#123524; --red:#ff8a80; --red-bg:#3d1a18;
+      --amber:#f5c86b; --amber-bg:#3a2c10; --input:#0e1930;
+      --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding-bottom:calc(104px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  button,select,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button,select,input:not([type="checkbox"]){min-height:44px}
+
+  header.top{
+    position:sticky; top:0; z-index:40;
+    background:linear-gradient(135deg,var(--navy),var(--navy2));
+    color:#fff; padding:14px 16px 12px;
+    border-bottom:3px solid var(--gold);
+  }
+  .top-inner{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand .mark{
+    width:40px;height:40px;flex:0 0 40px;border-radius:10px;
+    background:linear-gradient(145deg,var(--gold2),var(--gold));color:var(--navy);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;
+  }
+  .brand h1{font-size:19px;margin:0;line-height:1.15;letter-spacing:.2px}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:#c7d4ea}
+  .sync-pill{
+    display:inline-flex;align-items:center;gap:7px;border-radius:999px;
+    padding:7px 12px;font-size:12.5px;font-weight:600;line-height:1.25;
+    background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);
+    max-width:100%;
+  }
+  .sync-pill .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;background:#f5c86b}
+  .sync-pill.ok .dot{background:#4ade80}
+  .sync-pill.bad .dot{background:#ff8a80}
+
+  main{max-width:1080px;margin:0 auto;padding:16px 14px 8px}
+  .page{display:none}
+  .page.active{display:block}
+  h2.page-title{font-size:20px;margin:2px 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+  .card h3{margin:0 0 12px;font-size:16px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .quick button{
+    border:0;border-radius:14px;padding:18px 10px;font-size:18px;font-weight:800;color:#fff;
+    box-shadow:var(--shadow);min-height:64px;
+  }
+  .quick .in{background:linear-gradient(145deg,#12965a,#0e7a43)}
+  .quick .out{background:linear-gradient(145deg,#d13a32,#b3261e)}
+  .quick small{display:block;font-size:12.5px;font-weight:600;opacity:.9;margin-top:3px}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px}
+  .stat .label{font-size:13px;color:var(--muted);font-weight:600}
+  .stat .value{font-size:22px;font-weight:800;margin-top:4px;word-break:break-word}
+  .stat.balance{grid-column:1/-1;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-color:var(--navy)}
+  .stat.balance .label{color:#c7d4ea}
+  .stat.balance .value{font-size:32px;color:var(--gold2)}
+  .value.pos{color:var(--green)} .value.neg{color:var(--red)}
+  .month-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  .month-strip .label{font-size:12.5px;color:var(--muted);font-weight:600}
+  .month-strip .value{font-size:17px;font-weight:800;margin-top:3px;word-break:break-word}
+
+  .legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+  .legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .bars{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end}
+  .bar-col{text-align:center;min-width:0}
+  .bar-pair{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:120px;border-bottom:2px solid var(--line);padding:0 2px}
+  .bar{width:38%;max-width:22px;border-radius:4px 4px 0 0;min-height:2px}
+  .bar.inc{background:#12965a}.bar.exp{background:#d13a32}
+  .bar-col .mlabel{font-size:11.5px;color:var(--muted);margin-top:6px;font-weight:600}
+  .bar-col .mvals{font-size:10.5px;line-height:1.35;margin-top:2px;word-break:break-word}
+
+  .entry{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .entry:last-child{border-bottom:0}
+  .entry .ic{
+    width:40px;height:40px;flex:0 0 40px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;
+  }
+  .entry .ic.inc{background:var(--green-bg);color:var(--green)}
+  .entry .ic.exp{background:var(--red-bg);color:var(--red)}
+  .entry .body{flex:1;min-width:0}
+  .entry .title{font-weight:700;word-break:break-word}
+  .entry .meta{font-size:13px;color:var(--muted);line-height:1.45;word-break:break-word}
+  .entry .amt{font-weight:800;white-space:nowrap;text-align:right}
+  .entry .amt.inc{color:var(--green)} .entry .amt.exp{color:var(--red)}
+  .entry .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .btn{
+    border:1px solid var(--line);background:var(--card);border-radius:10px;
+    padding:9px 14px;font-weight:700;font-size:14px;min-height:40px;
+  }
+  .btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn.gold{background:linear-gradient(145deg,var(--gold2),var(--gold));color:var(--navy);border-color:var(--gold)}
+  .btn.danger{color:var(--red);border-color:var(--red)}
+  .btn.small-btn{padding:6px 12px;min-height:36px;font-size:13px}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .empty{text-align:center;padding:28px 14px;color:var(--muted)}
+  .empty .big{font-size:34px;margin-bottom:8px}
+  .empty p{margin:4px 0}
+
+  .toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .toggle button{
+    border:2px solid var(--line);background:var(--card);border-radius:12px;
+    padding:14px 8px;font-size:16px;font-weight:800;min-height:56px;color:var(--muted);
+  }
+  .toggle button.sel-inc{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+  .toggle button.sel-exp{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+  .grid2{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:680px){ .grid2{grid-template-columns:1fr 1fr} .stats{grid-template-columns:repeat(3,1fr)} .stat.balance{grid-column:auto} }
+  label.field{display:block;font-size:13.5px;font-weight:700;margin-bottom:12px}
+  label.field span{display:block;margin-bottom:6px}
+  label.field .hint{font-weight:400;color:var(--muted);font-size:12.5px}
+  input[type="text"],input[type="number"],input[type="date"],input[type="month"],input[type="url"],input[type="search"],select,textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--input);
+    padding:11px 12px;font-size:16px;outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+  .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .form-actions .btn{flex:1;min-width:140px;padding:14px;font-size:16px}
+  .err{display:none;background:var(--red-bg);color:var(--red);border-radius:10px;padding:11px 13px;font-weight:600;font-size:14px;margin-bottom:12px}
+  .err.show{display:block}
+
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .filters .wide{grid-column:1/-1}
+  @media (min-width:680px){ .filters{grid-template-columns:2fr 1fr 1fr 1fr} .filters .wide{grid-column:auto} }
+  .totals{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:700;font-size:14.5px}
+  .totals .inc{color:var(--green)} .totals .exp{color:var(--red)}
+
+  .break-row{margin-bottom:12px}
+  .break-row:last-child{margin-bottom:0}
+  .break-head{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;margin-bottom:5px}
+  .break-head .nm{font-weight:600;word-break:break-word}
+  .break-head .vl{font-weight:800;white-space:nowrap}
+  .track{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .fill{height:100%;border-radius:999px}
+  .fill.inc{background:#12965a}.fill.exp{background:#d13a32}.fill.bank{background:var(--gold)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;word-break:break-word}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-size:12.5px}
+  tr.total-row td{font-weight:800;border-top:2px solid var(--gold)}
+  .report-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .report-actions .btn{flex:1;min-width:150px;padding:13px}
+
+  .steps{margin:0;padding-left:22px;line-height:1.65;font-size:15px}
+  .steps li{margin-bottom:8px}
+  code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13.5px;word-break:break-all}
+  .warn{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:12px 14px;font-weight:600;font-size:14px;line-height:1.5}
+  textarea.code{
+    font-family:ui-monospace,Consolas,Menlo,monospace;font-size:12px;line-height:1.45;
+    height:190px;white-space:pre;overflow:auto;
+  }
+  .setup-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .setup-actions .btn{flex:1;min-width:150px;padding:13px}
+  .status-box{border-radius:10px;padding:12px 14px;font-size:14.5px;font-weight:600;line-height:1.55;background:var(--bg);border:1px solid var(--line)}
+  .status-box.ok{background:var(--green-bg);color:var(--green)}
+  .status-box.bad{background:var(--red-bg);color:var(--red)}
+  .status-box.warn2{background:var(--amber-bg);color:var(--amber)}
+
+  nav.bottom{
+    position:fixed;left:0;right:0;z-index:50;
+    bottom:calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display:flex;justify-content:center;padding:0 10px;pointer-events:none;
+  }
+  .nav-inner{
+    pointer-events:auto;display:grid;grid-template-columns:repeat(5,1fr);
+    width:100%;max-width:640px;background:var(--navy);border:1px solid var(--gold);
+    border-radius:16px;box-shadow:0 8px 24px rgba(11,31,58,.35);overflow:hidden;
+  }
+  .nav-inner button{
+    background:transparent;border:0;color:#c7d4ea;padding:9px 2px 8px;
+    font-size:11.5px;font-weight:700;line-height:1.25;min-height:56px;
+  }
+  .nav-inner button .nic{display:block;font-size:19px;line-height:1.15}
+  .nav-inner button.active{background:rgba(201,162,39,.22);color:var(--gold2)}
+
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
+    bottom:calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background:var(--navy);color:#fff;border:1px solid var(--gold);border-radius:12px;
+    padding:12px 18px;font-weight:700;font-size:14.5px;z-index:80;opacity:0;pointer-events:none;
+    transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .modal-wrap{
+    display:none;position:fixed;inset:0;background:rgba(5,12,24,.6);z-index:90;
+    align-items:center;justify-content:center;padding:18px;
+  }
+  .modal-wrap.show{display:flex}
+  .modal{background:var(--card);border-radius:16px;padding:22px;max-width:420px;width:100%;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 10px;font-size:18px}
+  .modal p{line-height:1.55;margin:0 0 18px}
+  .modal .row{display:flex;gap:10px}
+  .modal .row .btn{flex:1;padding:13px}
+  .print-head{display:none}
+
+  @media print{
+    body{padding-bottom:0;background:#fff;color:#000}
+    header.top,nav.bottom,.toast,.modal-wrap,.no-print{display:none !important}
+    main{padding:0;max-width:none}
+    .page{display:none !important}
+    #page-report{display:block !important}
+    .card{box-shadow:none;border-color:#bbb;break-inside:avoid}
+    .print-head{display:block;margin-bottom:14px}
+    .print-head h1{font-size:22px;margin:0 0 4px}
+  }
+
+  .install-btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; margin-top:10px; padding:12px 16px;
+    background:linear-gradient(135deg,var(--gold),var(--gold2)); color:#1a1400;
+    border:0; border-radius:12px; font-size:15px; font-weight:800; cursor:pointer;
+    box-shadow:0 3px 10px rgba(0,0,0,.25);
+  }
+  .install-btn:active{transform:scale(.99)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">৳</div>
+      <div>
+        <h1>Income Khoroch Hisab</h1>
+        <p>Building rent • Company ID • Sob khoroch ek jaygay</p>
+      </div>
+    </div>
+    <div class="sync-pill" id="syncPill"><span class="dot"></span><span id="syncPillText">Data load hocche…</span></div>
+    <button type="button" class="install-btn" id="installBtn">📲 App Download / Install Korun</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ DASHBOARD ============ -->
+  <section class="page active" id="page-dashboard">
+    <div class="quick">
+      <button type="button" class="in" id="quickIn">＋ Tk Ashlo<small>Income likhun</small></button>
+      <button type="button" class="out" id="quickOut">－ Tk Gelo<small>Khoroch likhun</small></button>
+    </div>
+
+    <div class="stats">
+      <div class="stat balance">
+        <div class="label">Mot Balance (Income − Khoroch)</div>
+        <div class="value" id="statBalance">QAR 0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Mot Income</div>
+        <div class="value pos" id="statIncome">QAR 0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Mot Khoroch</div>
+        <div class="value neg" id="statExpense">QAR 0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 id="thisMonthTitle">Ei Masher Hisab</h3>
+      <div class="month-strip">
+        <div><div class="label">Income</div><div class="value pos" id="mIncome">QAR 0</div></div>
+        <div><div class="label">Khoroch</div><div class="value neg" id="mExpense">QAR 0</div></div>
+        <div><div class="label">Balance</div><div class="value" id="mBalance">QAR 0</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Last 6 Mash — Income vs Khoroch</h3>
+      <div class="legend">
+        <span><span class="sw" style="background:#12965a"></span>Income</span>
+        <span><span class="sw" style="background:#d13a32"></span>Khoroch</span>
+      </div>
+      <div class="bars" id="bars6"></div>
+    </div>
+
+    <div class="card">
+      <h3>Shesh Entry Gula</h3>
+      <div id="recentList"></div>
+    </div>
+  </section>
+
+  <!-- ============ ENTRY ============ -->
+  <section class="page" id="page-entry">
+    <h2 class="page-title" id="entryTitle">Notun Entry Likhen</h2>
+    <div class="card">
+      <div class="toggle" role="group" aria-label="Income na Khoroch">
+        <button type="button" id="typeIncome">＋ Income<br><span class="small">Tk ashlo</span></button>
+        <button type="button" id="typeExpense">－ Khoroch<br><span class="small">Tk gelo</span></button>
+      </div>
+      <div class="err" id="formErr"></div>
+      <form id="entryForm" novalidate>
+        <div class="grid2">
+          <label class="field"><span>Tarikh (Date)</span>
+            <input type="date" id="fDate" required>
+          </label>
+          <label class="field"><span>Poriman — QAR (Amount)</span>
+            <input type="number" id="fAmount" inputmode="decimal" min="0" step="any" placeholder="Jemon: 5000" required>
+          </label>
+        </div>
+        <label class="field"><span id="catLabel">Koi theke ashlo? (Category)</span>
+          <select id="fCategory"></select>
+        </label>
+        <div class="grid2">
+          <label class="field"><span id="nameLabel">Kar theke pelam? (Name)</span>
+            <input type="text" id="fName" placeholder="Manusher / companyr nam" autocomplete="off">
+          </label>
+          <label class="field"><span>Building / Company Nam</span>
+            <input type="text" id="fPlace" placeholder="Jemon: Al Sadd Building" autocomplete="off">
+          </label>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>Kivabe? (Payment Method)</span>
+            <select id="fMethod">
+              <option>Cash</option>
+              <option>Bank Transfer</option>
+              <option>Cheque</option>
+              <option>Card</option>
+              <option>Onno</option>
+            </select>
+          </label>
+          <label class="field"><span>Bank Nam <span class="hint">(bank diye hole likhen)</span></span>
+            <input type="text" id="fBank" list="bankList" placeholder="Jemon: QNB" autocomplete="off">
+            <datalist id="bankList">
+              <option value="QNB"></option>
+              <option value="CBQ"></option>
+              <option value="Doha Bank"></option>
+              <option value="Masraf Al Rayan"></option>
+              <option value="Ahli Bank"></option>
+              <option value="Dukhan Bank"></option>
+              <option value="QIB"></option>
+              <option value="IBQ"></option>
+            </datalist>
+          </label>
+        </div>
+        <label class="field"><span>Note <span class="hint">(iccha hole likhen)</span></span>
+          <input type="text" id="fNote" placeholder="Jemon: January masher rent" autocomplete="off">
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn gold" id="saveBtn">✓ Save Korun</button>
+          <button type="button" class="btn" id="cancelEditBtn" style="display:none">Batol (Cancel)</button>
+        </div>
+      </form>
+    </div>
+    <p class="muted small" id="entrySaveNote"></p>
+  </section>
+
+  <!-- ============ LIST ============ -->
+  <section class="page" id="page-list">
+    <h2 class="page-title">Sob Entry List</h2>
+    <div class="card">
+      <div class="filters">
+        <label class="field wide" style="margin:0"><span>Khujun (Search)</span>
+          <input type="search" id="qSearch" placeholder="Nam / building / company / bank…">
+        </label>
+        <label class="field" style="margin:0"><span>Mash (Month)</span>
+          <input type="month" id="qMonth">
+        </label>
+        <label class="field" style="margin:0"><span>Dhoron (Type)</span>
+          <select id="qType">
+            <option value="">Sob</option>
+            <option value="income">Income</option>
+            <option value="expense">Khoroch</option>
+          </select>
+        </label>
+        <label class="field" style="margin:0"><span>Category</span>
+          <select id="qCategory"><option value="">Sob Category</option></select>
+        </label>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <div class="totals" id="listTotals"></div>
+        <button type="button" class="btn small-btn" id="clearFilters">Filter Muche Felun</button>
+      </div>
+    </div>
+    <div class="card"><div id="fullList"></div></div>
+  </section>
+
+  <!-- ============ REPORT ============ -->
+  <section class="page" id="page-report">
+    <div class="print-head">
+      <h1>Income Khoroch Hisab — Report</h1>
+      <div id="printMeta"></div>
+    </div>
+    <h2 class="page-title no-print">Report</h2>
+    <div class="card no-print">
+      <label class="field" style="margin:0"><span>Kon masher report?</span>
+        <select id="reportMonth"></select>
+      </label>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="label">Income</div><div class="value pos" id="rIncome">QAR 0</div></div>
+      <div class="stat"><div class="label">Khoroch</div><div class="value neg" id="rExpense">QAR 0</div></div>
+      <div class="stat"><div class="label">Balance</div><div class="value" id="rBalance">QAR 0</div></div>
+    </div>
+    <div class="card">
+      <h3>Koi Theke Koto Pelam (Income)</h3>
+      <div id="rIncomeBy"></div>
+    </div>
+    <div class="card">
+      <h3>Kothay Koto Khoroch Holo</h3>
+      <div id="rExpenseBy"></div>
+    </div>
+    <div class="card">
+      <h3>Bank Onujayi Khoroch</h3>
+      <div id="rBankBy"></div>
+    </div>
+    <div class="card">
+      <h3>Mash Onujayi Hisab</h3>
+      <div id="rMonthTable"></div>
+    </div>
+    <div class="report-actions no-print">
+      <button type="button" class="btn gold" id="csvBtn">⬇ Excel / CSV Download</button>
+      <button type="button" class="btn primary" id="printBtn">🖨 Report Print Korun</button>
+    </div>
+  </section>
+
+  <!-- ============ SETUP ============ -->
+  <section class="page" id="page-setup">
+    <h2 class="page-title">Google Sheet Setup</h2>
+    <div class="card">
+      <h3>Sheet er Obostha</h3>
+      <div class="status-box" id="setupStatus">Check hocche…</div>
+      <label class="field" style="margin-top:14px"><span>Apps Script Web App URL</span>
+        <input type="url" id="sheetUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="setup-actions">
+        <button type="button" class="btn gold" id="saveUrlBtn">✓ Save + Test Korun</button>
+        <button type="button" class="btn primary" id="syncNowBtn">⟳ Ekhoni Sync Korun</button>
+      </div>
+      <div class="setup-actions">
+        <button type="button" class="btn" id="loadSheetBtn">⬇ Sheet Theke Data Anun</button>
+        <button type="button" class="btn danger" id="disconnectBtn">Sheet Disconnect Korun</button>
+      </div>
+      <p class="warn" style="margin:14px 0 0">⚠️ Ei URL ta karo sathe share korben na. Jar kache ei URL thakbe, se apnar hisab dekhte parbe.</p>
+    </div>
+
+    <div class="card">
+      <h3>Prothom Bar Setup — Step by Step</h3>
+      <ol class="steps">
+        <li>Computer ba phone e <b>Google Sheets</b> khulun, notun ekta sheet banan, nam den: <code>Hisab</code></li>
+        <li>Uporer menu theke <b>Extensions → Apps Script</b> e click korun. Notun ekta page khulbe.</li>
+        <li>Okhane age theke ja code ache, sob muche felun. Tarpor niche <b>“Script Code Copy Korun”</b> button e click kore code copy kore okhane <b>paste</b> korun.</li>
+        <li>Upor e <b>Deploy → New deployment</b> e click korun.</li>
+        <li>Gear icon ⚙ theke <b>Web app</b> select korun.</li>
+        <li><b>Execute as:</b> <code>Me</code> &nbsp;•&nbsp; <b>Who has access:</b> <code>Anyone</code> — ei duita thik moto select korun.</li>
+        <li><b>Deploy</b> click korun. Google permission chaile <b>Authorize</b> diye apnar account select kore Allow korun.</li>
+        <li>Sheshe ekta <b>Web app URL</b> paben (sheshe <code>/exec</code> thakbe). Oita copy korun.</li>
+        <li>Ei page er upore URL ta paste kore <b>“Save + Test Korun”</b> click korun. “Sheet connect hoyeche” dekhlei bujhben hoye geche. ✅</li>
+        <li>Er por theke prottek entry automatic apnar Google Sheet e save hobe. Phone bodlaleo, notun phone e eki URL bosalei sob data fire paben.</li>
+      </ol>
+      <p class="muted small">Mone rakhben: pore script code bodlale abar <b>Deploy → Manage deployments → Edit → New version → Deploy</b> korte hobe, na hole purano code-i cholbe.</p>
+    </div>
+
+    <div class="card">
+      <h3>Apps Script Code</h3>
+      <p class="muted small" style="margin-top:0">Ei code ta copy kore Apps Script page e paste korte hobe (Step 3).</p>
+      <textarea class="code" id="scriptCode" readonly aria-label="Apps Script code"></textarea>
+      <div class="setup-actions">
+        <button type="button" class="btn gold" id="copyCodeBtn">📋 Script Code Copy Korun</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Phone e App er Moto Use Korun</h3>
+      <button type="button" class="install-btn" id="installBtn2" style="margin:0 0 12px">📲 App Download / Install Korun</button>
+      <ol class="steps">
+        <li>Ei page ta apnar website hosting e upload korun (jemon Cloudflare Pages), tarpor phone er browser e link ta khulun.</li>
+        <li>Browser er menu (⋮ ba Share) theke <b>“Add to Home screen”</b> select korun.</li>
+        <li>Home screen e icon asbe — okhan theke khulle app er motoi cholbe.</li>
+      </ol>
+      <p class="muted small">Internet na thakleo entry likhte parben — data phone e save thakbe, internet asle “Ekhoni Sync Korun” chaplei Sheet e chole jabe.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom" aria-label="Main menu">
+  <div class="nav-inner">
+    <button type="button" data-page="dashboard" class="active"><span class="nic">🏠</span>Dashboard</button>
+    <button type="button" data-page="entry"><span class="nic">＋</span>Entry</button>
+    <button type="button" data-page="list"><span class="nic">☰</span>List</button>
+    <button type="button" data-page="report"><span class="nic">📊</span>Report</button>
+    <button type="button" data-page="setup"><span class="nic">⚙</span>Sheet Setup</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="modal-wrap" id="modalWrap">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Sotti muche felben?</h3>
+    <p id="modalText"></p>
+    <div class="row">
+      <button type="button" class="btn" id="modalNo">Na, Thak</button>
+      <button type="button" class="btn danger" id="modalYes">Ha, Muche Felun</button>
+    </div>
+  </div>
+</div>
+
+<script type="text/plain" id="appsScriptSource">
+// ===== Income Khoroch Hisab — Google Sheet Save Script =====
+// Ei code ta Apps Script e paste kore Deploy > Web app korun.
+// Execute as: Me | Who has access: Anyone
+
+var SHEET_NAME = 'Hisab';
+var HEADERS = ['ID','Date','Type','Category','Name','BuildingCompany',
+               'Amount','PaymentMethod','Bank','Note','CreatedAt','UpdatedAt'];
+
+function getSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) sh = ss.insertSheet(SHEET_NAME);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function json_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function rowToEntry_(r) {
+  return {
+    id: String(r[0] || ''),
+    date: String(r[1] || ''),
+    type: String(r[2] || ''),
+    category: String(r[3] || ''),
+    name: String(r[4] || ''),
+    place: String(r[5] || ''),
+    amount: Number(r[6] || 0),
+    method: String(r[7] || ''),
+    bank: String(r[8] || ''),
+    note: String(r[9] || ''),
+    createdAt: String(r[10] || ''),
+    updatedAt: String(r[11] || '')
+  };
+}
+
+function entryToRow_(e) {
+  return [e.id || '', e.date || '', e.type || '', e.category || '',
+          e.name || '', e.place || '', Number(e.amount || 0),
+          e.method || '', e.bank || '', e.note || '',
+          e.createdAt || '', e.updatedAt || ''];
+}
+
+function readAll_(sh) {
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var values = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  var out = [];
+  for (var i = 0; i < values.length; i++) {
+    if (values[i][0]) out.push(rowToEntry_(values[i]));
+  }
+  return out;
+}
+
+function findRow_(sh, id) {
+  var last = sh.getLastRow();
+  if (last < 2) return -1;
+  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === String(id)) return i + 2;
+  }
+  return -1;
+}
+
+function doGet(e) {
+  try {
+    var action = (e && e.parameter && e.parameter.action) || 'ping';
+    var sh = getSheet_();
+    if (action === 'list') {
+      return json_({ ok: true, entries: readAll_(sh) });
+    }
+    return json_({ ok: true, message: 'Hisab Sheet connect ache' });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  }
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var body = JSON.parse(e.postData.contents);
+    var sh = getSheet_();
+
+    if (body.action === 'upsert' && body.entry && body.entry.id) {
+      var row = findRow_(sh, body.entry.id);
+      var data = entryToRow_(body.entry);
+      if (row > 0) {
+        sh.getRange(row, 1, 1, HEADERS.length).setValues([data]);
+      } else {
+        sh.appendRow(data);
+      }
+      return json_({ ok: true });
+    }
+
+    if (body.action === 'delete' && body.id) {
+      var drow = findRow_(sh, body.id);
+      if (drow > 0) sh.deleteRow(drow);
+      return json_({ ok: true });
+    }
+
+    if (body.action === 'syncAll' && body.entries) {
+      var entries = body.entries;
+      sh.clearContents();
+      sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+      sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+      sh.setFrozenRows(1);
+      if (entries.length > 0) {
+        var rows = [];
+        for (var i = 0; i < entries.length; i++) rows.push(entryToRow_(entries[i]));
+        sh.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+      }
+      return json_({ ok: true, count: entries.length });
+    }
+
+    return json_({ ok: false, error: 'Unknown action' });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+</script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- Categories ---------- */
+var INCOME_CATS = ['Building Rent', 'Company ID Laganu', 'Onno Income'];
+var EXPENSE_CATS = ['Building Rent (Bank)', 'ID Laganur Khoroch', 'Building Khoroch',
+                    'Office Khoroch', 'Personal Khoroch', 'Onno Khoroch'];
+var MONTHS = ['January','February','March','April','May','June','July',
+              'August','September','October','November','December'];
+var MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ---------- Storage ---------- */
+var LS_ENTRIES = 'hisab_entries_v1';
+var LS_URL = 'hisab_sheet_url_v1';
+var LS_PENDING = 'hisab_pending_v1';
+
+function lsGet(key, fallback){
+  try{
+    var v = localStorage.getItem(key);
+    return v === null ? fallback : JSON.parse(v);
+  }catch(e){ return fallback; }
+}
+function lsSet(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
+}
+
+var entries = lsGet(LS_ENTRIES, []);
+if (!Array.isArray(entries)) entries = [];
+var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwSSO-3YxmXyCoSiKq4jVzHTOmucWlJE_B8qLXxa196qq5A6l5-pq80aPvp-842-gMtyQ/exec';
+var storedSheetUrl = lsGet(LS_URL, null);
+var sheetUrl = (storedSheetUrl === null) ? DEFAULT_SHEET_URL : storedSheetUrl;
+var pending = lsGet(LS_PENDING, []);
+if (!Array.isArray(pending)) pending = [];
+var lastSyncOk = false;
+var syncBusy = false;
+
+var formType = 'income';
+var editingId = null;
+
+function saveLocal(){ lsSet(LS_ENTRIES, entries); }
+function savePending(){ lsSet(LS_PENDING, pending); }
+
+/* ---------- Helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function fmt(n){
+  n = Number(n) || 0;
+  var neg = n < 0;
+  var s = Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:2});
+  return (neg ? '−' : '') + 'QAR ' + s;
+}
+function fmtShort(n){
+  n = Number(n) || 0;
+  if (Math.abs(n) >= 100000) return (n/1000).toFixed(0) + 'k';
+  if (Math.abs(n) >= 10000) return (n/1000).toFixed(1).replace(/\.0$/,'') + 'k';
+  return n.toLocaleString('en-US', {maximumFractionDigits:0});
+}
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+}
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function monthKey(dateStr){ return String(dateStr || '').slice(0,7); }
+function monthLabel(key){
+  var p = String(key).split('-');
+  if (p.length < 2) return key;
+  return MONTHS[parseInt(p[1],10)-1] + ' ' + p[0];
+}
+function dateLabel(dateStr){
+  var p = String(dateStr || '').split('-');
+  if (p.length < 3) return dateStr || '';
+  return parseInt(p[2],10) + ' ' + MONTHS_SHORT[parseInt(p[1],10)-1] + ' ' + p[0];
+}
+function uid(){
+  return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+}
+function sortedEntries(list){
+  return list.slice().sort(function(a,b){
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return String(b.createdAt||'') < String(a.createdAt||'') ? -1 : 1;
+  });
+}
+function totals(list){
+  var inc = 0, exp = 0;
+  list.forEach(function(e){
+    if (e.type === 'income') inc += Number(e.amount) || 0;
+    else exp += Number(e.amount) || 0;
+  });
+  return { income: inc, expense: exp, balance: inc - exp, count: list.length };
+}
+
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3400);
+}
+
+/* ---------- Navigation ---------- */
+function showPage(name){
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  $('page-' + name).classList.add('active');
+  var btns = document.querySelectorAll('.nav-inner button');
+  for (var j = 0; j < btns.length; j++){
+    btns[j].classList.toggle('active', btns[j].getAttribute('data-page') === name);
+  }
+  window.scrollTo(0, 0);
+  if (name === 'report') renderReport();
+  if (name === 'list') renderList();
+  if (name === 'dashboard') renderDashboard();
+}
+var navBtns = document.querySelectorAll('.nav-inner button');
+for (var nb = 0; nb < navBtns.length; nb++){
+  navBtns[nb].addEventListener('click', function(){
+    showPage(this.getAttribute('data-page'));
+  });
+}
+
+/* ---------- Entry HTML ---------- */
+function entryHtml(e, withActions){
+  var inc = e.type === 'income';
+  var meta = [];
+  meta.push(esc(dateLabel(e.date)));
+  meta.push(esc(e.category || ''));
+  if (e.place) meta.push(esc(e.place));
+  if (e.method) meta.push(esc(e.method) + (e.bank ? ' • ' + esc(e.bank) : ''));
+  else if (e.bank) meta.push(esc(e.bank));
+  if (e.note) meta.push(esc(e.note));
+  var title = e.name ? esc(e.name) : esc(e.category || (inc ? 'Income' : 'Khoroch'));
+  var html = '<div class="entry">' +
+    '<div class="ic ' + (inc ? 'inc' : 'exp') + '">' + (inc ? '＋' : '－') + '</div>' +
+    '<div class="body"><div class="title">' + title + '</div>' +
+    '<div class="meta">' + meta.join(' • ') + '</div>';
+  if (withActions){
+    html += '<div class="acts">' +
+      '<button type="button" class="btn small-btn" data-edit="' + esc(e.id) + '">✏️ Edit</button>' +
+      '<button type="button" class="btn small-btn danger" data-del="' + esc(e.id) + '">🗑 Muche Felun</button>' +
+      '</div>';
+  }
+  html += '</div><div class="amt ' + (inc ? 'inc' : 'exp') + '">' +
+          (inc ? '+' : '−') + fmt(e.amount).replace('QAR ','QAR ') + '</div></div>';
+  return html;
+}
+function emptyHtml(title, sub){
+  return '<div class="empty"><div class="big">🧾</div><p><b>' + esc(title) + '</b></p><p>' + esc(sub) + '</p></div>';
+}
+function bindEntryActions(container){
+  var edits = container.querySelectorAll('[data-edit]');
+  for (var i = 0; i < edits.length; i++){
+    edits[i].addEventListener('click', function(){ startEdit(this.getAttribute('data-edit')); });
+  }
+  var dels = container.querySelectorAll('[data-del]');
+  for (var j = 0; j < dels.length; j++){
+    dels[j].addEventListener('click', function(){ askDelete(this.getAttribute('data-del')); });
+  }
+}
+
+/* ---------- Dashboard ---------- */
+function renderDashboard(){
+  var t = totals(entries);
+  $('statBalance').textContent = fmt(t.balance);
+  $('statIncome').textContent = fmt(t.income);
+  $('statExpense').textContent = fmt(t.expense);
+
+  var nowKey = monthKey(todayStr());
+  $('thisMonthTitle').textContent = 'Ei Masher Hisab — ' + monthLabel(nowKey);
+  var mt = totals(entries.filter(function(e){ return monthKey(e.date) === nowKey; }));
+  $('mIncome').textContent = fmt(mt.income);
+  $('mExpense').textContent = fmt(mt.expense);
+  var mb = $('mBalance');
+  mb.textContent = fmt(mt.balance);
+  mb.className = 'value ' + (mt.balance >= 0 ? 'pos' : 'neg');
+
+  // Last 6 months bars
+  var months = [];
+  var d = new Date();
+  for (var i = 5; i >= 0; i--){
+    var dd = new Date(d.getFullYear(), d.getMonth() - i, 1);
+    months.push(dd.getFullYear() + '-' + pad2(dd.getMonth() + 1));
+  }
+  var data = months.map(function(k){
+    return totals(entries.filter(function(e){ return monthKey(e.date) === k; }));
+  });
+  var max = 0;
+  data.forEach(function(x){ max = Math.max(max, x.income, x.expense); });
+  var barsHtml = '';
+  months.forEach(function(k, idx){
+    var x = data[idx];
+    var hi = max > 0 ? Math.max(2, Math.round(x.income / max * 112)) : 2;
+    var he = max > 0 ? Math.max(2, Math.round(x.expense / max * 112)) : 2;
+    barsHtml += '<div class="bar-col"><div class="bar-pair">' +
+      '<div class="bar inc" style="height:' + hi + 'px" title="Income ' + esc(fmt(x.income)) + '"></div>' +
+      '<div class="bar exp" style="height:' + he + 'px" title="Khoroch ' + esc(fmt(x.expense)) + '"></div>' +
+      '</div><div class="mlabel">' + MONTHS_SHORT[parseInt(k.split('-')[1],10)-1] + '</div>' +
+      '<div class="mvals"><span style="color:var(--green)">' + fmtShort(x.income) + '</span><br>' +
+      '<span style="color:var(--red)">' + fmtShort(x.expense) + '</span></div></div>';
+  });
+  $('bars6').innerHTML = barsHtml;
+
+  var recent = sortedEntries(entries).slice(0, 8);
+  var box = $('recentList');
+  if (!recent.length){
+    box.innerHTML = emptyHtml('Ekhono kono entry nai',
+      'Uporer “＋ Tk Ashlo” ba “－ Tk Gelo” button diye prothom hisab likhun.');
+  } else {
+    box.innerHTML = recent.map(function(e){ return entryHtml(e, true); }).join('');
+    bindEntryActions(box);
+  }
+  updateSyncUi();
+}
+
+/* ---------- List ---------- */
+function fillCategoryFilter(){
+  var sel = $('qCategory');
+  var cur = sel.value;
+  var html = '<option value="">Sob Category</option>';
+  INCOME_CATS.concat(EXPENSE_CATS).forEach(function(c){
+    html += '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+  });
+  sel.innerHTML = html;
+  sel.value = cur;
+}
+function renderList(){
+  var q = $('qSearch').value.trim().toLowerCase();
+  var m = $('qMonth').value;
+  var ty = $('qType').value;
+  var cat = $('qCategory').value;
+  var list = sortedEntries(entries.filter(function(e){
+    if (m && monthKey(e.date) !== m) return false;
+    if (ty && e.type !== ty) return false;
+    if (cat && e.category !== cat) return false;
+    if (q){
+      var hay = [e.name, e.place, e.bank, e.category, e.note, e.method]
+        .join(' ').toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }));
+  var t = totals(list);
+  $('listTotals').innerHTML =
+    '<span>' + t.count + ' ta entry</span>' +
+    '<span class="inc">Income: ' + esc(fmt(t.income)) + '</span>' +
+    '<span class="exp">Khoroch: ' + esc(fmt(t.expense)) + '</span>' +
+    '<span>Balance: ' + esc(fmt(t.balance)) + '</span>';
+  var box = $('fullList');
+  if (!list.length){
+    box.innerHTML = entries.length
+      ? emptyHtml('Ei filter e kichu pawa gelo na', 'Search ba filter bodle abar dekhun.')
+      : emptyHtml('Ekhono kono entry nai', 'Entry page theke prothom hisab likhun.');
+  } else {
+    box.innerHTML = list.map(function(e){ return entryHtml(e, true); }).join('');
+    bindEntryActions(box);
+  }
+}
+['qSearch','qMonth','qType','qCategory'].forEach(function(id){
+  $(id).addEventListener('input', renderList);
+  $(id).addEventListener('change', renderList);
+});
+$('clearFilters').addEventListener('click', function(){
+  $('qSearch').value = ''; $('qMonth').value = '';
+  $('qType').value = ''; $('qCategory').value = '';
+  renderList();
+});
+
+/* ---------- Sync status UI ---------- */
+function updateSyncUi(){
+  var pill = $('syncPill');
+  var txt = $('syncPillText');
+  var box = $('setupStatus');
+  var note = $('entrySaveNote');
+  pill.className = 'sync-pill';
+  box.className = 'status-box';
+  if (!sheetUrl){
+    txt.textContent = 'Sheet connect kora nai — data sudhu ei device e';
+    box.classList.add('warn2');
+    box.innerHTML = '⚠️ <b>Google Sheet connect kora nai.</b> Ekhon data sudhu ei phone/computer ei save hocche. ' +
+      'Nicher step gula follow kore Sheet connect korle sob data apnar Google Sheet eo save hobe.';
+    note.textContent = 'Sheet connect kora nai bole entry sudhu ei device e save hobe. Sheet Setup page theke connect korun.';
+  } else if (syncBusy){
+    txt.textContent = 'Sheet er sathe sync hocche…';
+    box.innerHTML = '⟳ Sync hocche, ektu opekkha korun…';
+    note.textContent = 'Save korle entry Google Sheet eo pathano hobe.';
+  } else if (pending.length){
+    pill.classList.add('bad');
+    txt.textContent = 'Sheet connect ache — ' + pending.length + ' ta sync baki';
+    box.classList.add('warn2');
+    box.innerHTML = '⚠️ Sheet connect ache, kintu <b>' + pending.length + ' ta poriborton</b> ekhono Sheet e jay nai ' +
+      '(internet ba URL er somossa hote pare). Internet thakle “Ekhoni Sync Korun” chapun.';
+    note.textContent = 'Save korle entry ei device e save hobe ebong Sheet e pathanor chesta hobe.';
+  } else if (lastSyncOk){
+    pill.classList.add('ok');
+    txt.textContent = 'Google Sheet e save hocche ✓';
+    box.classList.add('ok');
+    box.innerHTML = '✅ <b>Google Sheet connect ache.</b> Mot ' + entries.length +
+      ' ta entry ache. Prottek notun entry automatic Sheet e save hobe.';
+    note.textContent = 'Save korlei entry apnar Google Sheet eo save hobe. ✓';
+  } else {
+    txt.textContent = 'Sheet URL save ache — sync check baki';
+    box.innerHTML = 'Sheet URL save ache. “Ekhoni Sync Korun” chepe check korun je sob thik ache kina.';
+    note.textContent = 'Save korle entry ei device e save hobe ebong Sheet e pathano hobe.';
+  }
+}
+window.__hisab = {
+  get entries(){ return entries; },
+  set entries(v){ entries = v; },
+  get sheetUrl(){ return sheetUrl; },
+  set sheetUrl(v){ sheetUrl = v; },
+  get pending(){ return pending; },
+  set pending(v){ pending = v; },
+  get lastSyncOk(){ return lastSyncOk; },
+  set lastSyncOk(v){ lastSyncOk = v; },
+  get syncBusy(){ return syncBusy; },
+  set syncBusy(v){ syncBusy = v; },
+  get formType(){ return formType; },
+  set formType(v){ formType = v; },
+  get editingId(){ return editingId; },
+  set editingId(v){ editingId = v; },
+  INCOME_CATS: INCOME_CATS, EXPENSE_CATS: EXPENSE_CATS,
+  MONTHS: MONTHS, MONTHS_SHORT: MONTHS_SHORT,
+  LS_URL: LS_URL,
+  $: $, esc: esc, fmt: fmt, todayStr: todayStr, monthKey: monthKey,
+  monthLabel: monthLabel, dateLabel: dateLabel, uid: uid,
+  sortedEntries: sortedEntries, totals: totals, toast: toast,
+  showPage: showPage, renderDashboard: renderDashboard,
+  renderList: renderList, fillCategoryFilter: fillCategoryFilter,
+  saveLocal: saveLocal, savePending: savePending, lsSet: lsSet,
+  updateSyncUi: updateSyncUi, emptyHtml: emptyHtml
+};
+})();
+</script>
+<script>
+(function(){
+'use strict';
+var H = window.__hisab;
+var $ = H.$, esc = H.esc, fmt = H.fmt;
+
+/* ================= Google Sheet Sync ================= */
+function queueUpsert(entry){
+  var p = H.pending.filter(function(op){
+    return !(op.action === 'upsert' && op.entry && op.entry.id === entry.id);
+  });
+  p.push({ action: 'upsert', entry: entry });
+  H.pending = p; H.savePending();
+}
+function queueDelete(id){
+  var p = H.pending.filter(function(op){
+    if (op.action === 'upsert' && op.entry && op.entry.id === id) return false;
+    if (op.action === 'delete' && op.id === id) return false;
+    return true;
+  });
+  p.push({ action: 'delete', id: id });
+  H.pending = p; H.savePending();
+}
+function postSheet(payload){
+  return fetch(H.sheetUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(function(res){
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }).then(function(data){
+    if (!data || data.ok !== true) throw new Error((data && data.error) || 'Sheet error');
+    return data;
+  });
+}
+function getSheet(action){
+  var sep = H.sheetUrl.indexOf('?') === -1 ? '?' : '&';
+  return fetch(H.sheetUrl + sep + 'action=' + action).then(function(res){
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }).then(function(data){
+    if (!data || data.ok !== true) throw new Error((data && data.error) || 'Sheet error');
+    return data;
+  });
+}
+function flushPending(){
+  if (!H.sheetUrl) return Promise.resolve(false);
+  var step = function(){
+    if (!H.pending.length) return Promise.resolve(true);
+    var op = H.pending[0];
+    return postSheet(op).then(function(){
+      H.pending = H.pending.slice(1);
+      H.savePending();
+      return step();
+    });
+  };
+  return step();
+}
+function backgroundFlush(){
+  if (!H.sheetUrl){ H.updateSyncUi(); return; }
+  flushPending().then(function(){
+    H.lastSyncOk = true;
+    H.updateSyncUi();
+  }).catch(function(){
+    H.lastSyncOk = false;
+    H.updateSyncUi();
+    H.toast('Entry save hoyeche, kintu Sheet e jay nai — internet check kore Sync chapun.');
+  });
+}
+function syncNow(showMsg){
+  if (!H.sheetUrl){
+    if (showMsg) H.toast('Age Sheet URL bosiye Save + Test korun.');
+    H.updateSyncUi();
+    return Promise.resolve(false);
+  }
+  if (H.syncBusy) return Promise.resolve(false);
+  H.syncBusy = true; H.updateSyncUi();
+  return flushPending()
+    .then(function(){ return getSheet('list'); })
+    .then(function(data){
+      var sheetEntries = Array.isArray(data.entries) ? data.entries : [];
+      var map = {};
+      sheetEntries.forEach(function(e){ if (e && e.id) map[e.id] = e; });
+      H.entries.forEach(function(e){
+        var s = map[e.id];
+        if (!s || String(e.updatedAt || '') > String(s.updatedAt || '')) map[e.id] = e;
+      });
+      var merged = Object.keys(map).map(function(k){ return map[k]; });
+      H.entries = merged;
+      H.saveLocal();
+      return postSheet({ action: 'syncAll', entries: merged });
+    })
+    .then(function(){
+      H.syncBusy = false; H.lastSyncOk = true;
+      renderAll();
+      if (showMsg) H.toast('✅ Google Sheet er sathe sync hoyeche.');
+      return true;
+    })
+    .catch(function(){
+      H.syncBusy = false; H.lastSyncOk = false;
+      renderAll();
+      if (showMsg) H.toast('❌ Sync hoy nai. URL thik ache kina ar internet ache kina check korun.');
+      return false;
+    });
+}
+function renderAll(){
+  H.renderDashboard();
+  H.renderList();
+  renderReport();
+  H.updateSyncUi();
+}
+
+/* ================= Entry Form ================= */
+function setType(type){
+  H.formType = type;
+  $('typeIncome').className = type === 'income' ? 'sel-inc' : '';
+  $('typeExpense').className = type === 'expense' ? 'sel-exp' : '';
+  var cats = type === 'income' ? H.INCOME_CATS : H.EXPENSE_CATS;
+  var sel = $('fCategory');
+  var cur = sel.value;
+  sel.innerHTML = cats.map(function(c){
+    return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+  }).join('');
+  if (cats.indexOf(cur) !== -1) sel.value = cur;
+  $('catLabel').textContent = type === 'income'
+    ? 'Koi theke ashlo? (Category)' : 'Kiser khoroch? (Category)';
+  $('nameLabel').textContent = type === 'income'
+    ? 'Kar theke pelam? (Name)' : 'Kake dilam? (Name)';
+}
+$('typeIncome').addEventListener('click', function(){ setType('income'); });
+$('typeExpense').addEventListener('click', function(){ setType('expense'); });
+
+function resetForm(keepType){
+  H.editingId = null;
+  $('entryForm').reset();
+  $('fDate').value = H.todayStr();
+  setType(keepType || 'income');
+  $('entryTitle').textContent = 'Notun Entry Likhen';
+  $('saveBtn').textContent = '✓ Save Korun';
+  $('cancelEditBtn').style.display = 'none';
+  $('formErr').className = 'err';
+  $('formErr').textContent = '';
+}
+function openEntry(type){
+  resetForm(type);
+  H.showPage('entry');
+  setTimeout(function(){ $('fAmount').focus(); }, 60);
+}
+$('quickIn').addEventListener('click', function(){ openEntry('income'); });
+$('quickOut').addEventListener('click', function(){ openEntry('expense'); });
+$('cancelEditBtn').addEventListener('click', function(){
+  resetForm(H.formType);
+  H.showPage('dashboard');
+});
+
+window.startEdit = function(id){
+  var e = null;
+  H.entries.forEach(function(x){ if (x.id === id) e = x; });
+  if (!e) return;
+  H.editingId = id;
+  setType(e.type);
+  $('fDate').value = e.date || H.todayStr();
+  $('fAmount').value = e.amount;
+  $('fCategory').value = e.category || '';
+  $('fName').value = e.name || '';
+  $('fPlace').value = e.place || '';
+  $('fMethod').value = e.method || 'Cash';
+  $('fBank').value = e.bank || '';
+  $('fNote').value = e.note || '';
+  $('entryTitle').textContent = 'Entry Edit Korun';
+  $('saveBtn').textContent = '✓ Update Save Korun';
+  $('cancelEditBtn').style.display = '';
+  $('formErr').className = 'err';
+  H.showPage('entry');
+};
+
+$('entryForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var amount = parseFloat($('fAmount').value);
+  var date = $('fDate').value;
+  var err = '';
+  if (!date) err = 'Tarikh select korun.';
+  else if (!amount || amount <= 0) err = 'Sothik poriman likhen (0 er beshi hote hobe).';
+  else if (!$('fCategory').value) err = 'Category select korun.';
+  if (err){
+    $('formErr').textContent = err;
+    $('formErr').className = 'err show';
+    return;
+  }
+  var now = new Date().toISOString();
+  var existing = null;
+  if (H.editingId){
+    H.entries.forEach(function(x){ if (x.id === H.editingId) existing = x; });
+  }
+  var entry = {
+    id: existing ? existing.id : H.uid(),
+    date: date,
+    type: H.formType,
+    category: $('fCategory').value,
+    name: $('fName').value.trim(),
+    place: $('fPlace').value.trim(),
+    amount: Math.round(amount * 100) / 100,
+    method: $('fMethod').value,
+    bank: $('fBank').value.trim(),
+    note: $('fNote').value.trim(),
+    createdAt: existing ? (existing.createdAt || now) : now,
+    updatedAt: now
+  };
+  if (existing){
+    H.entries = H.entries.map(function(x){ return x.id === entry.id ? entry : x; });
+  } else {
+    H.entries = H.entries.concat([entry]);
+  }
+  H.saveLocal();
+  queueUpsert(entry);
+  var wasEdit = !!existing;
+  var type = H.formType;
+  resetForm(type);
+  renderAll();
+  H.showPage('dashboard');
+  H.toast(wasEdit ? '✅ Entry update hoyeche.' :
+    (type === 'income' ? '✅ Income save hoyeche: ' + fmt(entry.amount)
+                       : '✅ Khoroch save hoyeche: ' + fmt(entry.amount)));
+  backgroundFlush();
+});
+
+/* ================= Delete confirm ================= */
+var modalCallback = null;
+function confirmModal(title, text, yesLabel, cb){
+  $('modalTitle').textContent = title;
+  $('modalText').textContent = text;
+  $('modalYes').textContent = yesLabel;
+  modalCallback = cb;
+  $('modalWrap').classList.add('show');
+}
+$('modalNo').addEventListener('click', function(){
+  $('modalWrap').classList.remove('show');
+  modalCallback = null;
+});
+$('modalYes').addEventListener('click', function(){
+  $('modalWrap').classList.remove('show');
+  var cb = modalCallback;
+  modalCallback = null;
+  if (cb) cb();
+});
+window.askDelete = function(id){
+  var e = null;
+  H.entries.forEach(function(x){ if (x.id === id) e = x; });
+  if (!e) return;
+  var label = (e.type === 'income' ? 'Income' : 'Khoroch') + ' — ' +
+    (e.name || e.category) + ', ' + fmt(e.amount) + ', ' + H.dateLabel(e.date);
+  confirmModal('Sotti muche felben?',
+    label + ' — ei entry ta muche felle Google Sheet thekeo muche jabe. Ferot ana jabe na.',
+    'Ha, Muche Felun',
+    function(){
+      H.entries = H.entries.filter(function(x){ return x.id !== id; });
+      H.saveLocal();
+      queueDelete(id);
+      renderAll();
+      H.toast('Entry muche fela hoyeche.');
+      backgroundFlush();
+    });
+};
+
+/* ================= Report ================= */
+function reportEntries(){
+  var v = $('reportMonth').value;
+  if (!v || v === 'all') return H.entries.slice();
+  return H.entries.filter(function(e){ return H.monthKey(e.date) === v; });
+}
+function fillReportMonths(){
+  var sel = $('reportMonth');
+  var cur = sel.value;
+  var keys = {};
+  H.entries.forEach(function(e){ keys[H.monthKey(e.date)] = true; });
+  keys[H.monthKey(H.todayStr())] = true;
+  var sorted = Object.keys(keys).sort().reverse();
+  var html = '<option value="all">Sob Mash Ekshathe</option>';
+  sorted.forEach(function(k){
+    html += '<option value="' + esc(k) + '">' + esc(H.monthLabel(k)) + '</option>';
+  });
+  sel.innerHTML = html;
+  if (cur && (cur === 'all' || keys[cur])) sel.value = cur;
+  else sel.value = H.monthKey(H.todayStr());
+}
+function breakdownHtml(list, keyFn, cssClass, emptyText){
+  var groups = {};
+  list.forEach(function(e){
+    var k = keyFn(e) || 'Onno';
+    groups[k] = (groups[k] || 0) + (Number(e.amount) || 0);
+  });
+  var rows = Object.keys(groups).map(function(k){
+    return { name: k, total: groups[k] };
+  }).sort(function(a,b){ return b.total - a.total; });
+  if (!rows.length) return H.emptyHtml(emptyText, 'Ei somoye emon kono entry nai.');
+  var max = rows[0].total || 1;
+  var sum = rows.reduce(function(s,r){ return s + r.total; }, 0);
+  return rows.map(function(r){
+    var pct = sum > 0 ? Math.round(r.total / sum * 100) : 0;
+    var w = Math.max(3, Math.round(r.total / max * 100));
+    return '<div class="break-row"><div class="break-head">' +
+      '<span class="nm">' + esc(r.name) + ' <span class="muted small">(' + pct + '%)</span></span>' +
+      '<span class="vl">' + esc(fmt(r.total)) + '</span></div>' +
+      '<div class="track"><div class="fill ' + cssClass + '" style="width:' + w + '%"></div></div></div>';
+  }).join('');
+}
+function renderReport(){
+  fillReportMonths();
+  var list = reportEntries();
+  var t = H.totals(list);
+  $('rIncome').textContent = fmt(t.income);
+  $('rExpense').textContent = fmt(t.expense);
+  var rb = $('rBalance');
+  rb.textContent = fmt(t.balance);
+  rb.className = 'value ' + (t.balance >= 0 ? 'pos' : 'neg');
+
+  $('rIncomeBy').innerHTML = breakdownHtml(
+    list.filter(function(e){ return e.type === 'income'; }),
+    function(e){ return e.category; }, 'inc', 'Kono income nai');
+  $('rExpenseBy').innerHTML = breakdownHtml(
+    list.filter(function(e){ return e.type === 'expense'; }),
+    function(e){ return e.category; }, 'exp', 'Kono khoroch nai');
+  $('rBankBy').innerHTML = breakdownHtml(
+    list.filter(function(e){ return e.type === 'expense'; }),
+    function(e){ return e.bank ? e.bank : 'Bank chara (Cash / Onno)'; },
+    'bank', 'Kono khoroch nai');
+
+  var keys = {};
+  H.entries.forEach(function(e){ keys[H.monthKey(e.date)] = true; });
+  var sorted = Object.keys(keys).sort().reverse();
+  if (!sorted.length){
+    $('rMonthTable').innerHTML = H.emptyHtml('Ekhono kono hisab nai',
+      'Entry likhle mash onujayi hisab ekhane dekhabe.');
+  } else {
+    var html = '<table><thead><tr><th>Mash</th><th>Income</th><th>Khoroch</th><th>Balance</th></tr></thead><tbody>';
+    sorted.forEach(function(k){
+      var mt = H.totals(H.entries.filter(function(e){ return H.monthKey(e.date) === k; }));
+      html += '<tr><td>' + esc(H.monthLabel(k)) + '</td>' +
+        '<td style="color:var(--green)">' + esc(fmt(mt.income)) + '</td>' +
+        '<td style="color:var(--red)">' + esc(fmt(mt.expense)) + '</td>' +
+        '<td><b>' + esc(fmt(mt.balance)) + '</b></td></tr>';
+    });
+    var all = H.totals(H.entries);
+    html += '<tr class="total-row"><td>Mot</td><td>' + esc(fmt(all.income)) + '</td>' +
+      '<td>' + esc(fmt(all.expense)) + '</td><td>' + esc(fmt(all.balance)) + '</td></tr>';
+    html += '</tbody></table>';
+    $('rMonthTable').innerHTML = html;
+  }
+}
+window.renderReport = renderReport;
+$('reportMonth').addEventListener('change', renderReport);
+
+function csvCell(v){
+  var s = String(v == null ? '' : v);
+  if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+$('csvBtn').addEventListener('click', function(){
+  var list = reportEntries().slice().sort(function(a,b){
+    return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0);
+  });
+  if (!list.length){ H.toast('Download korar moto kono entry nai.'); return; }
+  var lines = [['Date','Type','Category','Name','BuildingCompany','Amount','PaymentMethod','Bank','Note'].join(',')];
+  list.forEach(function(e){
+    lines.push([e.date, e.type === 'income' ? 'Income' : 'Khoroch', e.category,
+      e.name, e.place, e.amount, e.method, e.bank, e.note].map(csvCell).join(','));
+  });
+  var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  var v = $('reportMonth').value;
+  a.href = url;
+  a.download = 'hisab-' + (v === 'all' ? 'sob-mash' : v) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  H.toast('⬇ Excel/CSV file download hocche.');
+});
+$('printBtn').addEventListener('click', function(){
+  var v = $('reportMonth').value;
+  $('printMeta').textContent =
+    (v === 'all' ? 'Sob Mash Ekshathe' : H.monthLabel(v)) +
+    ' • Print: ' + H.dateLabel(H.todayStr());
+  window.print();
+});
+
+/* ================= Setup page ================= */
+$('scriptCode').value = $('appsScriptSource').textContent.trim();
+$('copyCodeBtn').addEventListener('click', function(){
+  var ta = $('scriptCode');
+  var done = function(){ H.toast('📋 Script code copy hoyeche. Ekhon Apps Script e paste korun.'); };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done).catch(function(){
+      ta.focus(); ta.select();
+      try{ document.execCommand('copy'); done(); }
+      catch(e){ H.toast('Copy hoy nai — code ta select kore nije copy korun.'); }
+    });
+  } else {
+    ta.focus(); ta.select();
+    try{ document.execCommand('copy'); done(); }
+    catch(e){ H.toast('Copy hoy nai — code ta select kore nije copy korun.'); }
+  }
+});
+$('saveUrlBtn').addEventListener('click', function(){
+  var url = $('sheetUrl').value.trim();
+  if (!url){
+    H.toast('Age Web App URL ta paste korun.');
+    return;
+  }
+  if (url.indexOf('https://script.google.com/') !== 0){
+    H.toast('URL ta thik mone hocche na — https://script.google.com/ diye shuru hote hobe, sheshe /exec thakbe.');
+    return;
+  }
+  H.sheetUrl = url;
+  H.lsSet(H.LS_URL, url);
+  H.lastSyncOk = false;
+  H.toast('URL save hoyeche, ekhon test hocche…');
+  syncNow(true);
+});
+$('syncNowBtn').addEventListener('click', function(){ syncNow(true); });
+$('loadSheetBtn').addEventListener('click', function(){ syncNow(true); });
+$('disconnectBtn').addEventListener('click', function(){
+  if (!H.sheetUrl){ H.toast('Sheet ekhono connect kora nai.'); return; }
+  confirmModal('Sheet disconnect korben?',
+    'Disconnect korle ei device er data thakbe, kintu notun entry ar Google Sheet e jabe na. Sheet er data muche jabe na.',
+    'Ha, Disconnect Korun',
+    function(){
+      H.sheetUrl = '';
+      H.lsSet(H.LS_URL, '');
+      $('sheetUrl').value = '';
+      H.lastSyncOk = false;
+      H.updateSyncUi();
+      H.toast('Sheet disconnect hoyeche. Data ei device ei ache.');
+    });
+});
+
+
+/* ================= App Install (PWA) ================= */
+var deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+function isStandaloneApp(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function installApp(){
+  if (isStandaloneApp()){
+    H.toast('App already install kora ache ✅');
+    return;
+  }
+  if (deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(function(choice){
+      if (choice && choice.outcome === 'accepted') H.toast('✅ App install hocche…');
+      deferredInstallPrompt = null;
+    });
+    return;
+  }
+  var ua = navigator.userAgent || '';
+  var msg;
+  if (/iphone|ipad|ipod/i.test(ua)){
+    msg = 'iPhone e: niche Share button (⬆) chap din, tarpor "Add to Home Screen" select korun. Home screen e Hisab app er icon boshe jabe.';
+  } else if (/android/i.test(ua)){
+    msg = 'Android e: browser er menu (⋮) chap din, tarpor "Install app" ba "Add to Home screen" select korun. Home screen e Hisab app er icon boshe jabe.';
+  } else {
+    msg = 'Computer e: browser er address bar er dane install icon (⊕) thakle oita chap din. Phone e ei website khule menu theke "Install app / Add to Home screen" select korun.';
+  }
+  confirmModal('📲 App Install Korun', msg, 'Bujhlam', function(){});
+}
+['installBtn','installBtn2'].forEach(function(id){
+  var b = $(id);
+  if (b) b.addEventListener('click', installApp);
+});
+if (isStandaloneApp()){
+  ['installBtn','installBtn2'].forEach(function(id){
+    var b = $(id);
+    if (b) b.style.display = 'none';
+  });
+}
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+
+/* ================= Init ================= */
+H.fillCategoryFilter();
+resetForm('income');
+$('sheetUrl').value = H.sheetUrl || '';
+renderAll();
+if (H.sheetUrl) syncNow(false);
+})();
+</script>
+</body>
+</html>
