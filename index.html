@@ -268,6 +268,17 @@
     #printArea td.amt,#printArea th.amt{text-align:right;white-space:nowrap;font-weight:700}
     #printArea .ptotal{margin-top:14px;font-size:16px;font-weight:900;text-align:right}
   }
+
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px -4px 0}
+  table.hisab-tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:660px}
+  table.hisab-tbl th{background:var(--navy);color:#fff;text-align:left;padding:9px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+  table.hisab-tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.hisab-tbl tr:nth-child(even) td{background:rgba(127,150,190,.07)}
+  table.hisab-tbl td.amt,table.hisab-tbl th.amt{text-align:right;white-space:nowrap;font-weight:800}
+  table.hisab-tbl td.amt.inc{color:var(--green)} table.hisab-tbl td.amt.exp{color:var(--red)}
+  table.hisab-tbl td.dt{white-space:nowrap;font-weight:700}
+  table.hisab-tbl td.act{white-space:nowrap}
+  table.hisab-tbl .small-btn{padding:5px 9px;font-size:12px}
 </style>
 </head>
 <body>
@@ -530,8 +541,8 @@
       <p class="muted small">Internet na thakleo entry likhte parben — data phone e save thakbe, internet asle “Ekhoni Sync Korun” chaplei Sheet e chole jabe.</p>
     </div>
   </section>
-<section id="printArea"></section>
 </main>
+<section id="printArea"></section>
 
 <nav class="bottom" aria-label="Main menu">
   <div class="nav-inner">
@@ -583,10 +594,17 @@ function json_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function formatCellDate_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]') {
+    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+  return '';
+}
+
 function rowToEntry_(r) {
   return {
     id: String(r[0] || ''),
-    date: String(r[1] || ''),
+    date: formatCellDate_(r[1]),
     type: String(r[2] || ''),
     category: String(r[3] || ''),
     name: String(r[4] || ''),
@@ -594,7 +612,7 @@ function rowToEntry_(r) {
     amount: Number(r[6] || 0),
     method: String(r[7] || ''),
     bank: String(r[8] || ''),
-    note: String(r[9] || ''),
+    note: formatCellDate_(r[9]) || String(r[9] || ''),
     createdAt: String(r[10] || ''),
     updatedAt: String(r[11] || '')
   };
@@ -709,6 +727,26 @@ var OLD_CAT_MAP = {
   'Onno Khoroch': 'Other Expense'
 };
 function normalizeCat(c){ return OLD_CAT_MAP[c] || c || ''; }
+function normalizeDate(v){
+  if (!v) return '';
+  var str = String(v).trim();
+  var m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  var d = new Date(str);
+  if (!isNaN(d.getTime())){
+    var mm = d.getMonth() + 1, dd = d.getDate();
+    return d.getFullYear() + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
+  }
+  return str.slice(0, 10);
+}
+function cleanNote(v){
+  var str = String(v || '');
+  if (/GMT[+-]\d{4}/.test(str)){
+    var d = new Date(str);
+    if (!isNaN(d.getTime())) return dateLabel(normalizeDate(str));
+  }
+  return str;
+}
 var MONTHS = ['January','February','March','April','May','June','July',
               'August','September','October','November','December'];
 var MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -730,7 +768,7 @@ function lsSet(key, value){
 
 var entries = lsGet(LS_ENTRIES, []);
 if (!Array.isArray(entries)) entries = [];
-entries.forEach(function(e){ if (e) e.category = normalizeCat(e.category); });
+entries.forEach(function(e){ if (e){ e.category = normalizeCat(e.category); e.date = normalizeDate(e.date); } });
 var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwSSO-3YxmXyCoSiKq4jVzHTOmucWlJE_B8qLXxa196qq5A6l5-pq80aPvp-842-gMtyQ/exec';
 var storedSheetUrl = lsGet(LS_URL, null);
 var sheetUrl = (storedSheetUrl === null) ? DEFAULT_SHEET_URL : storedSheetUrl;
@@ -769,14 +807,14 @@ function todayStr(){
   return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
 }
 function pad2(n){ return (n < 10 ? '0' : '') + n; }
-function monthKey(dateStr){ return String(dateStr || '').slice(0,7); }
+function monthKey(dateStr){ return normalizeDate(dateStr).slice(0,7); }
 function monthLabel(key){
   var p = String(key).split('-');
   if (p.length < 2) return key;
   return MONTHS[parseInt(p[1],10)-1] + ' ' + p[0];
 }
 function dateLabel(dateStr){
-  var p = String(dateStr || '').split('-');
+  var p = normalizeDate(dateStr).split('-');
   if (p.length < 3) return dateStr || '';
   return parseInt(p[2],10) + ' ' + MONTHS_SHORT[parseInt(p[1],10)-1] + ' ' + p[0];
 }
@@ -837,7 +875,7 @@ function entryHtml(e, withActions){
   if (e.place) meta.push(esc(e.place));
   if (e.method) meta.push(esc(e.method) + (e.bank ? ' • ' + esc(e.bank) : ''));
   else if (e.bank) meta.push(esc(e.bank));
-  if (e.note) meta.push(esc(e.note));
+  if (e.note) meta.push(esc(cleanNote(e.note)));
   var title = e.name ? esc(e.name) : esc(e.category || (inc ? 'Income' : 'Expense'));
   var html = '<div class="entry">' +
     '<div class="ic ' + (inc ? 'inc' : 'exp') + '">' + (inc ? '＋' : '－') + '</div>' +
@@ -948,7 +986,7 @@ function printEntries(title, list, metaText){
       '<td>' + esc(e.name || '—') + '</td><td>' + esc(e.place || '—') + '</td>' +
       '<td>' + esc(normalizeCat(e.category)) + '</td>' +
       '<td>' + esc((e.method || '') + (e.bank ? ' • ' + e.bank : '')) + '</td>' +
-      '<td>' + esc(e.note || '—') + '</td>' +
+      '<td>' + esc(cleanNote(e.note) || '—') + '</td>' +
       '<td class="amt">' + (e.type === 'income' ? '+' : '−') + esc(fmt(e.amount)) + '</td></tr>';
   }).join('');
   $('printArea').innerHTML =
@@ -961,11 +999,31 @@ function printEntries(title, list, metaText){
     '<div class="ptotal">' + totalLabel + ': ' + esc(fmt(totalVal)) + '</div>';
   document.body.classList.add('printing-list');
   window.print();
-  setTimeout(function(){ document.body.classList.remove('printing-list'); }, 600);
 }
 window.addEventListener('afterprint', function(){
   document.body.classList.remove('printing-list');
 });
+
+function tableHtml(list, showCategory){
+  var rows = list.map(function(e, i){
+    var inc = e.type === 'income';
+    return '<tr><td>' + (i+1) + '</td>' +
+      '<td class="dt">' + esc(dateLabel(e.date)) + '</td>' +
+      '<td><b>' + esc(e.name || '—') + '</b></td>' +
+      '<td>' + esc(e.place || '—') + '</td>' +
+      (showCategory ? '<td>' + esc(normalizeCat(e.category)) + '</td>' : '') +
+      '<td>' + esc((e.method || '') + (e.bank ? ' • ' + e.bank : '')) + '</td>' +
+      '<td>' + esc(cleanNote(e.note) || '—') + '</td>' +
+      '<td class="amt ' + (inc ? 'inc' : 'exp') + '">' + (inc ? '+' : '−') + esc(fmt(e.amount)) + '</td>' +
+      '<td class="act"><button type="button" class="btn small-btn" data-edit="' + esc(e.id) + '">✏️ Edit</button> ' +
+      '<button type="button" class="btn small-btn danger" data-del="' + esc(e.id) + '">🗑 Delete</button></td></tr>';
+  }).join('');
+  return '<div class="tbl-wrap"><table class="hisab-tbl"><thead><tr>' +
+    '<th>#</th><th>Date</th><th>Name</th><th>Building / Company</th>' +
+    (showCategory ? '<th>Category</th>' : '') +
+    '<th>Payment / Bank</th><th>Note</th><th class="amt">Amount</th><th>Action</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
 function listCardHtml(title, list, cssClass){
   var t = totals(list);
   var total = cssClass === 'inc' ? t.income : (cssClass === 'exp' ? t.expense : t.balance);
@@ -974,7 +1032,7 @@ function listCardHtml(title, list, cssClass){
     '<span class="cat-total ' + cssClass + '">' + esc(fmt(total)) + '</span>' +
     '<button type="button" class="btn small-btn" data-print-title="' + esc(title) + '">🖨 Print</button></div>' +
     (list.length
-      ? list.map(function(e){ return entryHtml(e, true); }).join('')
+      ? tableHtml(list, title === 'All Entries' || title === 'Income List' || title === 'Expense List')
       : '<p class="muted small" style="margin:8px 0 2px">No entries in this list.</p>') +
     '</div>';
 }
@@ -1135,7 +1193,7 @@ window.__hisab = {
   set formType(v){ formType = v; },
   get editingId(){ return editingId; },
   set editingId(v){ editingId = v; },
-  INCOME_CATS: INCOME_CATS, EXPENSE_CATS: EXPENSE_CATS, normalizeCat: normalizeCat,
+  INCOME_CATS: INCOME_CATS, EXPENSE_CATS: EXPENSE_CATS, normalizeCat: normalizeCat, normalizeDate: normalizeDate, cleanNote: cleanNote,
   MONTHS: MONTHS, MONTHS_SHORT: MONTHS_SHORT,
   LS_URL: LS_URL,
   $: $, esc: esc, fmt: fmt, todayStr: todayStr, monthKey: monthKey,
@@ -1230,7 +1288,7 @@ function syncNow(showMsg){
     .then(function(){ return getSheet('list'); })
     .then(function(data){
       var sheetEntries = Array.isArray(data.entries) ? data.entries : [];
-      sheetEntries.forEach(function(e){ if (e) e.category = H.normalizeCat(e.category); });
+      sheetEntries.forEach(function(e){ if (e){ e.category = H.normalizeCat(e.category); e.date = H.normalizeDate(e.date); } });
       var map = {};
       sheetEntries.forEach(function(e){ if (e && e.id) map[e.id] = e; });
       H.entries.forEach(function(e){
