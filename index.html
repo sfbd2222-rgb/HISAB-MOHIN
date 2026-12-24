@@ -1080,13 +1080,14 @@ function renderList(){
     ];
     groups.forEach(function(g){
       if (ty && ty !== g.type) return;
-      html += '<div class="section-label ' + g.cls + '">' + g.label + '</div>';
+      var groupHtml = '';
       g.cats.forEach(function(c){
         if (cat && cat !== c) return;
         var sub = list.filter(function(e){
           return e.type === g.type && normalizeCat(e.category) === c;
         });
-        html += listCardHtml(c, sub, g.cls);
+        if (!sub.length) return; /* khali category show hobe na */
+        groupHtml += listCardHtml(c, sub, g.cls);
       });
       /* Category list er baire thaka purano/unknown category o alada dekhabe */
       var known = {};
@@ -1101,10 +1102,15 @@ function renderList(){
         var sub = list.filter(function(e){
           return e.type === g.type && normalizeCat(e.category) === c;
         });
-        html += listCardHtml(c, sub, g.cls);
+        if (!sub.length) return;
+        groupHtml += listCardHtml(c, sub, g.cls);
       });
+      if (groupHtml){
+        html += '<div class="section-label ' + g.cls + '">' + g.label + '</div>' + groupHtml;
+      }
     });
-    box.innerHTML = html;
+    box.innerHTML = html || ('<div class="card">' +
+      emptyHtml('No entries found', 'Ei filter e kono entry nai.') + '</div>');
   }
   bindEntryActions(box);
   var printBtns = box.querySelectorAll('[data-print-title]');
