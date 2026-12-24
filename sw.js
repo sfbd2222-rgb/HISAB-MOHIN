@@ -1,5 +1,5 @@
 // Income Khoroch Hisab — service worker (app install + offline khola)
-var CACHE = 'hisab-v1';
+var CACHE = 'hisab-v2';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {

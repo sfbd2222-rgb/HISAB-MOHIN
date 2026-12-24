@@ -246,6 +246,28 @@
     box-shadow:0 3px 10px rgba(0,0,0,.25);
   }
   .install-btn:active{transform:scale(.99)}
+
+  .view-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 12px}
+  .view-tabs button{padding:11px 4px;border-radius:11px;border:2px solid var(--line);background:var(--card);font-size:13px;font-weight:800;color:var(--muted);cursor:pointer}
+  .view-tabs button.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  .cat-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .cat-head h3{margin:0;flex:1;min-width:150px}
+  .cat-total{font-weight:900;font-size:16px;white-space:nowrap}
+  .cat-total.inc{color:var(--green)} .cat-total.exp{color:var(--red)}
+  .section-label{font-size:13px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;margin:18px 2px 9px}
+  .section-label.inc{color:var(--green)} .section-label.exp{color:var(--red)}
+  #printArea{display:none}
+  @media print{
+    body.printing-list header.top,body.printing-list nav.bottom,body.printing-list main{display:none !important}
+    body.printing-list #printArea{display:block !important;color:#000}
+    #printArea h1{font-size:21px;margin:0 0 3px}
+    #printArea .pmeta{color:#444;font-size:13px;margin-bottom:14px}
+    #printArea table{width:100%;border-collapse:collapse;font-size:13px}
+    #printArea th,#printArea td{border:1px solid #bbb;padding:7px 8px;text-align:left;vertical-align:top}
+    #printArea th{background:#0b1f3a;color:#fff}
+    #printArea td.amt,#printArea th.amt{text-align:right;white-space:nowrap;font-weight:700}
+    #printArea .ptotal{margin-top:14px;font-size:16px;font-weight:900;text-align:right}
+  }
 </style>
 </head>
 <body>
@@ -255,12 +277,12 @@
     <div class="brand">
       <div class="mark" aria-hidden="true">৳</div>
       <div>
-        <h1>Income Khoroch Hisab</h1>
-        <p>Building rent • Company ID • Sob khoroch ek jaygay</p>
+        <h1>Hisab — Income &amp; Expense</h1>
+        <p>Building Rent • Company ID • MOI Fee • All Expenses</p>
       </div>
     </div>
     <div class="sync-pill" id="syncPill"><span class="dot"></span><span id="syncPillText">Data load hocche…</span></div>
-    <button type="button" class="install-btn" id="installBtn">📲 App Download / Install Korun</button>
+    <button type="button" class="install-btn" id="installBtn">📲 App Download / Install</button>
   </div>
 </header>
 
@@ -268,90 +290,90 @@
   <!-- ============ DASHBOARD ============ -->
   <section class="page active" id="page-dashboard">
     <div class="quick">
-      <button type="button" class="in" id="quickIn">＋ Tk Ashlo<small>Income likhun</small></button>
-      <button type="button" class="out" id="quickOut">－ Tk Gelo<small>Khoroch likhun</small></button>
+      <button type="button" class="in" id="quickIn">＋ Add Income<small>Money received</small></button>
+      <button type="button" class="out" id="quickOut">－ Add Expense<small>Money paid</small></button>
     </div>
 
     <div class="stats">
       <div class="stat balance">
-        <div class="label">Mot Balance (Income − Khoroch)</div>
+        <div class="label">Total Balance (Income − Expense)</div>
         <div class="value" id="statBalance">QAR 0</div>
       </div>
       <div class="stat">
-        <div class="label">Mot Income</div>
+        <div class="label">Total Income</div>
         <div class="value pos" id="statIncome">QAR 0</div>
       </div>
       <div class="stat">
-        <div class="label">Mot Khoroch</div>
+        <div class="label">Total Expense</div>
         <div class="value neg" id="statExpense">QAR 0</div>
       </div>
     </div>
 
     <div class="card">
-      <h3 id="thisMonthTitle">Ei Masher Hisab</h3>
+      <h3 id="thisMonthTitle">This Month</h3>
       <div class="month-strip">
         <div><div class="label">Income</div><div class="value pos" id="mIncome">QAR 0</div></div>
-        <div><div class="label">Khoroch</div><div class="value neg" id="mExpense">QAR 0</div></div>
+        <div><div class="label">Expense</div><div class="value neg" id="mExpense">QAR 0</div></div>
         <div><div class="label">Balance</div><div class="value" id="mBalance">QAR 0</div></div>
       </div>
     </div>
 
     <div class="card">
-      <h3>Last 6 Mash — Income vs Khoroch</h3>
+      <h3>Last 6 Months — Income vs Expense</h3>
       <div class="legend">
         <span><span class="sw" style="background:#12965a"></span>Income</span>
-        <span><span class="sw" style="background:#d13a32"></span>Khoroch</span>
+        <span><span class="sw" style="background:#d13a32"></span>Expense</span>
       </div>
       <div class="bars" id="bars6"></div>
     </div>
 
     <div class="card">
-      <h3>Shesh Entry Gula</h3>
+      <h3>Recent Entries</h3>
       <div id="recentList"></div>
     </div>
   </section>
 
   <!-- ============ ENTRY ============ -->
   <section class="page" id="page-entry">
-    <h2 class="page-title" id="entryTitle">Notun Entry Likhen</h2>
+    <h2 class="page-title" id="entryTitle">New Entry</h2>
     <div class="card">
       <div class="toggle" role="group" aria-label="Income na Khoroch">
-        <button type="button" id="typeIncome">＋ Income<br><span class="small">Tk ashlo</span></button>
-        <button type="button" id="typeExpense">－ Khoroch<br><span class="small">Tk gelo</span></button>
+        <button type="button" id="typeIncome">＋ Income<br><span class="small">Money received</span></button>
+        <button type="button" id="typeExpense">－ Expense<br><span class="small">Money paid</span></button>
       </div>
       <div class="err" id="formErr"></div>
       <form id="entryForm" novalidate>
         <div class="grid2">
-          <label class="field"><span>Tarikh (Date)</span>
+          <label class="field"><span>Date</span>
             <input type="date" id="fDate" required>
           </label>
-          <label class="field"><span>Poriman — QAR (Amount)</span>
-            <input type="number" id="fAmount" inputmode="decimal" min="0" step="any" placeholder="Jemon: 5000" required>
+          <label class="field"><span>Amount (QAR)</span>
+            <input type="number" id="fAmount" inputmode="decimal" min="0" step="any" placeholder="e.g. 5000" required>
           </label>
         </div>
-        <label class="field"><span id="catLabel">Koi theke ashlo? (Category)</span>
+        <label class="field"><span id="catLabel">Income Category</span>
           <select id="fCategory"></select>
         </label>
         <div class="grid2">
-          <label class="field"><span id="nameLabel">Kar theke pelam? (Name)</span>
-            <input type="text" id="fName" placeholder="Manusher / companyr nam" autocomplete="off">
+          <label class="field"><span id="nameLabel">Received From (Name)</span>
+            <input type="text" id="fName" placeholder="Person / company name" autocomplete="off">
           </label>
-          <label class="field"><span>Building / Company Nam</span>
-            <input type="text" id="fPlace" placeholder="Jemon: Al Sadd Building" autocomplete="off">
+          <label class="field"><span>Building / Company</span>
+            <input type="text" id="fPlace" placeholder="e.g. Al Sadd Building" autocomplete="off">
           </label>
         </div>
         <div class="grid2">
-          <label class="field"><span>Kivabe? (Payment Method)</span>
+          <label class="field"><span>Payment Method</span>
             <select id="fMethod">
               <option>Cash</option>
               <option>Bank Transfer</option>
               <option>Cheque</option>
               <option>Card</option>
-              <option>Onno</option>
+              <option>Other</option>
             </select>
           </label>
-          <label class="field"><span>Bank Nam <span class="hint">(bank diye hole likhen)</span></span>
-            <input type="text" id="fBank" list="bankList" placeholder="Jemon: QNB" autocomplete="off">
+          <label class="field"><span>Bank Name <span class="hint">(if paid through bank)</span></span>
+            <input type="text" id="fBank" list="bankList" placeholder="e.g. QNB" autocomplete="off">
             <datalist id="bankList">
               <option value="QNB"></option>
               <option value="CBQ"></option>
@@ -364,12 +386,12 @@
             </datalist>
           </label>
         </div>
-        <label class="field"><span>Note <span class="hint">(iccha hole likhen)</span></span>
-          <input type="text" id="fNote" placeholder="Jemon: January masher rent" autocomplete="off">
+        <label class="field"><span>Note <span class="hint">(optional)</span></span>
+          <input type="text" id="fNote" placeholder="e.g. January rent" autocomplete="off">
         </label>
         <div class="form-actions">
-          <button type="submit" class="btn gold" id="saveBtn">✓ Save Korun</button>
-          <button type="button" class="btn" id="cancelEditBtn" style="display:none">Batol (Cancel)</button>
+          <button type="submit" class="btn gold" id="saveBtn">✓ Save Entry</button>
+          <button type="button" class="btn" id="cancelEditBtn" style="display:none">Cancel</button>
         </div>
       </form>
     </div>
@@ -378,70 +400,76 @@
 
   <!-- ============ LIST ============ -->
   <section class="page" id="page-list">
-    <h2 class="page-title">Sob Entry List</h2>
+    <h2 class="page-title">Entry Lists</h2>
+    <div class="view-tabs" id="viewTabs">
+      <button type="button" data-view="category" class="active">By Category</button>
+      <button type="button" data-view="income">Income List</button>
+      <button type="button" data-view="expense">Expense List</button>
+      <button type="button" data-view="all">All Entries</button>
+    </div>
     <div class="card">
       <div class="filters">
-        <label class="field wide" style="margin:0"><span>Khujun (Search)</span>
-          <input type="search" id="qSearch" placeholder="Nam / building / company / bank…">
+        <label class="field wide" style="margin:0"><span>Search</span>
+          <input type="search" id="qSearch" placeholder="Name / building / company / bank…">
         </label>
-        <label class="field" style="margin:0"><span>Mash (Month)</span>
+        <label class="field" style="margin:0"><span>Month</span>
           <input type="month" id="qMonth">
         </label>
-        <label class="field" style="margin:0"><span>Dhoron (Type)</span>
+        <label class="field" style="margin:0"><span>Type</span>
           <select id="qType">
-            <option value="">Sob</option>
+            <option value="">All</option>
             <option value="income">Income</option>
-            <option value="expense">Khoroch</option>
+            <option value="expense">Expense</option>
           </select>
         </label>
         <label class="field" style="margin:0"><span>Category</span>
-          <select id="qCategory"><option value="">Sob Category</option></select>
+          <select id="qCategory"><option value="">All Categories</option></select>
         </label>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px">
         <div class="totals" id="listTotals"></div>
-        <button type="button" class="btn small-btn" id="clearFilters">Filter Muche Felun</button>
+        <button type="button" class="btn small-btn" id="clearFilters">Clear Filter</button>
       </div>
     </div>
-    <div class="card"><div id="fullList"></div></div>
+    <div id="fullList"></div>
   </section>
 
   <!-- ============ REPORT ============ -->
   <section class="page" id="page-report">
     <div class="print-head">
-      <h1>Income Khoroch Hisab — Report</h1>
+      <h1>Hisab — Income &amp; Expense Report</h1>
       <div id="printMeta"></div>
     </div>
     <h2 class="page-title no-print">Report</h2>
     <div class="card no-print">
-      <label class="field" style="margin:0"><span>Kon masher report?</span>
+      <label class="field" style="margin:0"><span>Report Month</span>
         <select id="reportMonth"></select>
       </label>
     </div>
     <div class="stats">
       <div class="stat"><div class="label">Income</div><div class="value pos" id="rIncome">QAR 0</div></div>
-      <div class="stat"><div class="label">Khoroch</div><div class="value neg" id="rExpense">QAR 0</div></div>
+      <div class="stat"><div class="label">Expense</div><div class="value neg" id="rExpense">QAR 0</div></div>
       <div class="stat"><div class="label">Balance</div><div class="value" id="rBalance">QAR 0</div></div>
     </div>
     <div class="card">
-      <h3>Koi Theke Koto Pelam (Income)</h3>
+      <h3>Income by Category</h3>
       <div id="rIncomeBy"></div>
     </div>
     <div class="card">
-      <h3>Kothay Koto Khoroch Holo</h3>
+      <h3>Expense by Category</h3>
       <div id="rExpenseBy"></div>
     </div>
     <div class="card">
-      <h3>Bank Onujayi Khoroch</h3>
+      <h3>Expense by Bank</h3>
       <div id="rBankBy"></div>
     </div>
     <div class="card">
-      <h3>Mash Onujayi Hisab</h3>
+      <h3>Monthly Summary</h3>
       <div id="rMonthTable"></div>
     </div>
     <div class="report-actions no-print">
-      <button type="button" class="btn gold" id="csvBtn">⬇ Excel / CSV Download</button>
-      <button type="button" class="btn primary" id="printBtn">🖨 Report Print Korun</button>
+      <button type="button" class="btn gold" id="csvBtn">⬇ Download Excel / CSV</button>
+      <button type="button" class="btn primary" id="printBtn">🖨 Print Report</button>
     </div>
   </section>
 
@@ -492,8 +520,8 @@
     </div>
 
     <div class="card">
-      <h3>Phone e App er Moto Use Korun</h3>
-      <button type="button" class="install-btn" id="installBtn2" style="margin:0 0 12px">📲 App Download / Install Korun</button>
+      <h3>Install App on Phone</h3>
+      <button type="button" class="install-btn" id="installBtn2" style="margin:0 0 12px">📲 App Download / Install</button>
       <ol class="steps">
         <li>Ei page ta apnar website hosting e upload korun (jemon Cloudflare Pages), tarpor phone er browser e link ta khulun.</li>
         <li>Browser er menu (⋮ ba Share) theke <b>“Add to Home screen”</b> select korun.</li>
@@ -502,6 +530,7 @@
       <p class="muted small">Internet na thakleo entry likhte parben — data phone e save thakbe, internet asle “Ekhoni Sync Korun” chaplei Sheet e chole jabe.</p>
     </div>
   </section>
+<section id="printArea"></section>
 </main>
 
 <nav class="bottom" aria-label="Main menu">
@@ -510,7 +539,7 @@
     <button type="button" data-page="entry"><span class="nic">＋</span>Entry</button>
     <button type="button" data-page="list"><span class="nic">☰</span>List</button>
     <button type="button" data-page="report"><span class="nic">📊</span>Report</button>
-    <button type="button" data-page="setup"><span class="nic">⚙</span>Sheet Setup</button>
+    <button type="button" data-page="setup"><span class="nic">⚙</span>Setup</button>
   </div>
 </nav>
 
@@ -522,7 +551,7 @@
     <p id="modalText"></p>
     <div class="row">
       <button type="button" class="btn" id="modalNo">Na, Thak</button>
-      <button type="button" class="btn danger" id="modalYes">Ha, Muche Felun</button>
+      <button type="button" class="btn danger" id="modalYes">Yes, Delete</button>
     </div>
   </div>
 </div>
@@ -663,9 +692,23 @@ function doPost(e) {
 'use strict';
 
 /* ---------- Categories ---------- */
-var INCOME_CATS = ['Building Rent', 'Company ID Laganu', 'Onno Income'];
-var EXPENSE_CATS = ['Building Rent (Bank)', 'ID Laganur Khoroch', 'Building Khoroch',
-                    'Office Khoroch', 'Personal Khoroch', 'Onno Khoroch'];
+var INCOME_CATS = ['Building Rent Income', 'Company ID Service Fee', 'Other Income'];
+var EXPENSE_CATS = ['Building Rent Payment', 'MOI Fee', 'ID Processing Cost',
+                    'Building Maintenance', 'Office Expense', 'Personal Expense',
+                    'Other Expense'];
+/* Purano category nam gula notun English nam e bodle jabe — purano entry o thik list e porbe */
+var OLD_CAT_MAP = {
+  'Building Rent': 'Building Rent Income',
+  'Company ID Laganu': 'Company ID Service Fee',
+  'Onno Income': 'Other Income',
+  'Building Rent (Bank)': 'Building Rent Payment',
+  'ID Laganur Khoroch': 'ID Processing Cost',
+  'Building Khoroch': 'Building Maintenance',
+  'Office Khoroch': 'Office Expense',
+  'Personal Khoroch': 'Personal Expense',
+  'Onno Khoroch': 'Other Expense'
+};
+function normalizeCat(c){ return OLD_CAT_MAP[c] || c || ''; }
 var MONTHS = ['January','February','March','April','May','June','July',
               'August','September','October','November','December'];
 var MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -687,6 +730,7 @@ function lsSet(key, value){
 
 var entries = lsGet(LS_ENTRIES, []);
 if (!Array.isArray(entries)) entries = [];
+entries.forEach(function(e){ if (e) e.category = normalizeCat(e.category); });
 var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwSSO-3YxmXyCoSiKq4jVzHTOmucWlJE_B8qLXxa196qq5A6l5-pq80aPvp-842-gMtyQ/exec';
 var storedSheetUrl = lsGet(LS_URL, null);
 var sheetUrl = (storedSheetUrl === null) ? DEFAULT_SHEET_URL : storedSheetUrl;
@@ -789,12 +833,12 @@ function entryHtml(e, withActions){
   var inc = e.type === 'income';
   var meta = [];
   meta.push(esc(dateLabel(e.date)));
-  meta.push(esc(e.category || ''));
+  meta.push(esc(normalizeCat(e.category)));
   if (e.place) meta.push(esc(e.place));
   if (e.method) meta.push(esc(e.method) + (e.bank ? ' • ' + esc(e.bank) : ''));
   else if (e.bank) meta.push(esc(e.bank));
   if (e.note) meta.push(esc(e.note));
-  var title = e.name ? esc(e.name) : esc(e.category || (inc ? 'Income' : 'Khoroch'));
+  var title = e.name ? esc(e.name) : esc(e.category || (inc ? 'Income' : 'Expense'));
   var html = '<div class="entry">' +
     '<div class="ic ' + (inc ? 'inc' : 'exp') + '">' + (inc ? '＋' : '－') + '</div>' +
     '<div class="body"><div class="title">' + title + '</div>' +
@@ -802,7 +846,7 @@ function entryHtml(e, withActions){
   if (withActions){
     html += '<div class="acts">' +
       '<button type="button" class="btn small-btn" data-edit="' + esc(e.id) + '">✏️ Edit</button>' +
-      '<button type="button" class="btn small-btn danger" data-del="' + esc(e.id) + '">🗑 Muche Felun</button>' +
+      '<button type="button" class="btn small-btn danger" data-del="' + esc(e.id) + '">🗑 Delete</button>' +
       '</div>';
   }
   html += '</div><div class="amt ' + (inc ? 'inc' : 'exp') + '">' +
@@ -831,7 +875,7 @@ function renderDashboard(){
   $('statExpense').textContent = fmt(t.expense);
 
   var nowKey = monthKey(todayStr());
-  $('thisMonthTitle').textContent = 'Ei Masher Hisab — ' + monthLabel(nowKey);
+  $('thisMonthTitle').textContent = 'This Month — ' + monthLabel(nowKey);
   var mt = totals(entries.filter(function(e){ return monthKey(e.date) === nowKey; }));
   $('mIncome').textContent = fmt(mt.income);
   $('mExpense').textContent = fmt(mt.expense);
@@ -858,7 +902,7 @@ function renderDashboard(){
     var he = max > 0 ? Math.max(2, Math.round(x.expense / max * 112)) : 2;
     barsHtml += '<div class="bar-col"><div class="bar-pair">' +
       '<div class="bar inc" style="height:' + hi + 'px" title="Income ' + esc(fmt(x.income)) + '"></div>' +
-      '<div class="bar exp" style="height:' + he + 'px" title="Khoroch ' + esc(fmt(x.expense)) + '"></div>' +
+      '<div class="bar exp" style="height:' + he + 'px" title="Expense ' + esc(fmt(x.expense)) + '"></div>' +
       '</div><div class="mlabel">' + MONTHS_SHORT[parseInt(k.split('-')[1],10)-1] + '</div>' +
       '<div class="mvals"><span style="color:var(--green)">' + fmtShort(x.income) + '</span><br>' +
       '<span style="color:var(--red)">' + fmtShort(x.expense) + '</span></div></div>';
@@ -868,8 +912,7 @@ function renderDashboard(){
   var recent = sortedEntries(entries).slice(0, 8);
   var box = $('recentList');
   if (!recent.length){
-    box.innerHTML = emptyHtml('Ekhono kono entry nai',
-      'Uporer “＋ Tk Ashlo” ba “－ Tk Gelo” button diye prothom hisab likhun.');
+    box.innerHTML = emptyHtml('No entries yet', 'Tap “＋ Add Income” or “－ Add Expense” to add your first entry.');
   } else {
     box.innerHTML = recent.map(function(e){ return entryHtml(e, true); }).join('');
     bindEntryActions(box);
@@ -881,12 +924,59 @@ function renderDashboard(){
 function fillCategoryFilter(){
   var sel = $('qCategory');
   var cur = sel.value;
-  var html = '<option value="">Sob Category</option>';
+  var html = '<option value="">All Categories</option>';
   INCOME_CATS.concat(EXPENSE_CATS).forEach(function(c){
     html += '<option value="' + esc(c) + '">' + esc(c) + '</option>';
   });
   sel.innerHTML = html;
   sel.value = cur;
+}
+var listView = 'category';
+var lastFilteredList = [];
+function printEntries(title, list, metaText){
+  var sorted = list.slice().sort(function(a,b){
+    return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0);
+  });
+  var t = totals(sorted);
+  var isIncome = sorted.length && sorted.every(function(e){ return e.type === 'income'; });
+  var isExpense = sorted.length && sorted.every(function(e){ return e.type === 'expense'; });
+  var totalLabel = isIncome ? 'Total Income' : (isExpense ? 'Total Expense' : 'Balance (Income − Expense)');
+  var totalVal = isIncome ? t.income : (isExpense ? t.expense : t.balance);
+  var m = $('qMonth').value;
+  var rows = sorted.map(function(e, i){
+    return '<tr><td>' + (i+1) + '</td><td>' + esc(dateLabel(e.date)) + '</td>' +
+      '<td>' + esc(e.name || '—') + '</td><td>' + esc(e.place || '—') + '</td>' +
+      '<td>' + esc(normalizeCat(e.category)) + '</td>' +
+      '<td>' + esc((e.method || '') + (e.bank ? ' • ' + e.bank : '')) + '</td>' +
+      '<td>' + esc(e.note || '—') + '</td>' +
+      '<td class="amt">' + (e.type === 'income' ? '+' : '−') + esc(fmt(e.amount)) + '</td></tr>';
+  }).join('');
+  $('printArea').innerHTML =
+    '<h1>Hisab — ' + esc(title) + '</h1>' +
+    '<div class="pmeta">' + esc(metaText || (m ? monthLabel(m) : 'All Months')) + ' • ' +
+    sorted.length + ' entries • Printed: ' + esc(dateLabel(todayStr())) + '</div>' +
+    '<table><thead><tr><th>#</th><th>Date</th><th>Name</th><th>Building / Company</th>' +
+    '<th>Category</th><th>Payment / Bank</th><th>Note</th><th class="amt">Amount</th></tr></thead>' +
+    '<tbody>' + (rows || '<tr><td colspan="8">No entries</td></tr>') + '</tbody></table>' +
+    '<div class="ptotal">' + totalLabel + ': ' + esc(fmt(totalVal)) + '</div>';
+  document.body.classList.add('printing-list');
+  window.print();
+  setTimeout(function(){ document.body.classList.remove('printing-list'); }, 600);
+}
+window.addEventListener('afterprint', function(){
+  document.body.classList.remove('printing-list');
+});
+function listCardHtml(title, list, cssClass){
+  var t = totals(list);
+  var total = cssClass === 'inc' ? t.income : (cssClass === 'exp' ? t.expense : t.balance);
+  return '<div class="card"><div class="cat-head"><h3>' + esc(title) +
+    ' <span class="muted small">(' + list.length + ')</span></h3>' +
+    '<span class="cat-total ' + cssClass + '">' + esc(fmt(total)) + '</span>' +
+    '<button type="button" class="btn small-btn" data-print-title="' + esc(title) + '">🖨 Print</button></div>' +
+    (list.length
+      ? list.map(function(e){ return entryHtml(e, true); }).join('')
+      : '<p class="muted small" style="margin:8px 0 2px">No entries in this list.</p>') +
+    '</div>';
 }
 function renderList(){
   var q = $('qSearch').value.trim().toLowerCase();
@@ -896,28 +986,80 @@ function renderList(){
   var list = sortedEntries(entries.filter(function(e){
     if (m && monthKey(e.date) !== m) return false;
     if (ty && e.type !== ty) return false;
-    if (cat && e.category !== cat) return false;
+    if (cat && normalizeCat(e.category) !== cat) return false;
     if (q){
-      var hay = [e.name, e.place, e.bank, e.category, e.note, e.method]
+      var hay = [e.name, e.place, e.bank, normalizeCat(e.category), e.note, e.method]
         .join(' ').toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
   }));
+  lastFilteredList = list;
   var t = totals(list);
   $('listTotals').innerHTML =
-    '<span>' + t.count + ' ta entry</span>' +
+    '<span>' + t.count + ' entries</span>' +
     '<span class="inc">Income: ' + esc(fmt(t.income)) + '</span>' +
-    '<span class="exp">Khoroch: ' + esc(fmt(t.expense)) + '</span>' +
+    '<span class="exp">Expense: ' + esc(fmt(t.expense)) + '</span>' +
     '<span>Balance: ' + esc(fmt(t.balance)) + '</span>';
   var box = $('fullList');
-  if (!list.length){
-    box.innerHTML = entries.length
-      ? emptyHtml('Ei filter e kichu pawa gelo na', 'Search ba filter bodle abar dekhun.')
-      : emptyHtml('Ekhono kono entry nai', 'Entry page theke prothom hisab likhun.');
+  if (!entries.length){
+    box.innerHTML = '<div class="card">' +
+      emptyHtml('No entries yet', 'Add your first entry from the Entry page.') + '</div>';
+    return;
+  }
+  if (listView === 'income' || listView === 'expense'){
+    var sub = list.filter(function(e){ return e.type === listView; });
+    box.innerHTML = listCardHtml(
+      listView === 'income' ? 'Income List' : 'Expense List',
+      sub, listView === 'income' ? 'inc' : 'exp');
+  } else if (listView === 'all'){
+    box.innerHTML = listCardHtml('All Entries', list, '');
   } else {
-    box.innerHTML = list.map(function(e){ return entryHtml(e, true); }).join('');
-    bindEntryActions(box);
+    var html = '';
+    var groups = [
+      { label: 'Income by Category', cls: 'inc', type: 'income', cats: INCOME_CATS },
+      { label: 'Expense by Category', cls: 'exp', type: 'expense', cats: EXPENSE_CATS }
+    ];
+    groups.forEach(function(g){
+      if (ty && ty !== g.type) return;
+      html += '<div class="section-label ' + g.cls + '">' + g.label + '</div>';
+      g.cats.forEach(function(c){
+        if (cat && cat !== c) return;
+        var sub = list.filter(function(e){
+          return e.type === g.type && normalizeCat(e.category) === c;
+        });
+        html += listCardHtml(c, sub, g.cls);
+      });
+      /* Category list er baire thaka purano/unknown category o alada dekhabe */
+      var known = {};
+      g.cats.forEach(function(c){ known[c] = true; });
+      var otherCats = {};
+      list.forEach(function(e){
+        var c = normalizeCat(e.category);
+        if (e.type === g.type && !known[c]) otherCats[c] = true;
+      });
+      Object.keys(otherCats).forEach(function(c){
+        if (cat && cat !== c) return;
+        var sub = list.filter(function(e){
+          return e.type === g.type && normalizeCat(e.category) === c;
+        });
+        html += listCardHtml(c, sub, g.cls);
+      });
+    });
+    box.innerHTML = html;
+  }
+  bindEntryActions(box);
+  var printBtns = box.querySelectorAll('[data-print-title]');
+  for (var i = 0; i < printBtns.length; i++){
+    printBtns[i].addEventListener('click', function(){
+      var title = this.getAttribute('data-print-title');
+      var sub;
+      if (title === 'Income List') sub = lastFilteredList.filter(function(e){ return e.type === 'income'; });
+      else if (title === 'Expense List') sub = lastFilteredList.filter(function(e){ return e.type === 'expense'; });
+      else if (title === 'All Entries') sub = lastFilteredList;
+      else sub = lastFilteredList.filter(function(e){ return normalizeCat(e.category) === title; });
+      printEntries(title, sub);
+    });
   }
 }
 ['qSearch','qMonth','qType','qCategory'].forEach(function(id){
@@ -929,6 +1071,16 @@ $('clearFilters').addEventListener('click', function(){
   $('qType').value = ''; $('qCategory').value = '';
   renderList();
 });
+var viewTabBtns = document.querySelectorAll('#viewTabs button');
+for (var vt = 0; vt < viewTabBtns.length; vt++){
+  viewTabBtns[vt].addEventListener('click', function(){
+    listView = this.getAttribute('data-view');
+    for (var k = 0; k < viewTabBtns.length; k++){
+      viewTabBtns[k].classList.toggle('active', viewTabBtns[k] === this);
+    }
+    renderList();
+  });
+}
 
 /* ---------- Sync status UI ---------- */
 function updateSyncUi(){
@@ -983,14 +1135,14 @@ window.__hisab = {
   set formType(v){ formType = v; },
   get editingId(){ return editingId; },
   set editingId(v){ editingId = v; },
-  INCOME_CATS: INCOME_CATS, EXPENSE_CATS: EXPENSE_CATS,
+  INCOME_CATS: INCOME_CATS, EXPENSE_CATS: EXPENSE_CATS, normalizeCat: normalizeCat,
   MONTHS: MONTHS, MONTHS_SHORT: MONTHS_SHORT,
   LS_URL: LS_URL,
   $: $, esc: esc, fmt: fmt, todayStr: todayStr, monthKey: monthKey,
   monthLabel: monthLabel, dateLabel: dateLabel, uid: uid,
   sortedEntries: sortedEntries, totals: totals, toast: toast,
   showPage: showPage, renderDashboard: renderDashboard,
-  renderList: renderList, fillCategoryFilter: fillCategoryFilter,
+  renderList: renderList, fillCategoryFilter: fillCategoryFilter, printEntries: printEntries,
   saveLocal: saveLocal, savePending: savePending, lsSet: lsSet,
   updateSyncUi: updateSyncUi, emptyHtml: emptyHtml
 };
@@ -1078,6 +1230,7 @@ function syncNow(showMsg){
     .then(function(){ return getSheet('list'); })
     .then(function(data){
       var sheetEntries = Array.isArray(data.entries) ? data.entries : [];
+      sheetEntries.forEach(function(e){ if (e) e.category = H.normalizeCat(e.category); });
       var map = {};
       sheetEntries.forEach(function(e){ if (e && e.id) map[e.id] = e; });
       H.entries.forEach(function(e){
@@ -1122,9 +1275,9 @@ function setType(type){
   }).join('');
   if (cats.indexOf(cur) !== -1) sel.value = cur;
   $('catLabel').textContent = type === 'income'
-    ? 'Koi theke ashlo? (Category)' : 'Kiser khoroch? (Category)';
+    ? 'Income Category' : 'Expense Category';
   $('nameLabel').textContent = type === 'income'
-    ? 'Kar theke pelam? (Name)' : 'Kake dilam? (Name)';
+    ? 'Received From (Name)' : 'Paid To (Name)';
 }
 $('typeIncome').addEventListener('click', function(){ setType('income'); });
 $('typeExpense').addEventListener('click', function(){ setType('expense'); });
@@ -1134,8 +1287,8 @@ function resetForm(keepType){
   $('entryForm').reset();
   $('fDate').value = H.todayStr();
   setType(keepType || 'income');
-  $('entryTitle').textContent = 'Notun Entry Likhen';
-  $('saveBtn').textContent = '✓ Save Korun';
+  $('entryTitle').textContent = 'New Entry';
+  $('saveBtn').textContent = '✓ Save Entry';
   $('cancelEditBtn').style.display = 'none';
   $('formErr').className = 'err';
   $('formErr').textContent = '';
@@ -1160,14 +1313,14 @@ window.startEdit = function(id){
   setType(e.type);
   $('fDate').value = e.date || H.todayStr();
   $('fAmount').value = e.amount;
-  $('fCategory').value = e.category || '';
+  $('fCategory').value = H.normalizeCat(e.category);
   $('fName').value = e.name || '';
   $('fPlace').value = e.place || '';
   $('fMethod').value = e.method || 'Cash';
   $('fBank').value = e.bank || '';
   $('fNote').value = e.note || '';
-  $('entryTitle').textContent = 'Entry Edit Korun';
-  $('saveBtn').textContent = '✓ Update Save Korun';
+  $('entryTitle').textContent = 'Edit Entry';
+  $('saveBtn').textContent = '✓ Update Entry';
   $('cancelEditBtn').style.display = '';
   $('formErr').className = 'err';
   H.showPage('entry');
@@ -1178,9 +1331,9 @@ $('entryForm').addEventListener('submit', function(ev){
   var amount = parseFloat($('fAmount').value);
   var date = $('fDate').value;
   var err = '';
-  if (!date) err = 'Tarikh select korun.';
-  else if (!amount || amount <= 0) err = 'Sothik poriman likhen (0 er beshi hote hobe).';
-  else if (!$('fCategory').value) err = 'Category select korun.';
+  if (!date) err = 'Please select a date.';
+  else if (!amount || amount <= 0) err = 'Please enter a valid amount (more than 0).';
+  else if (!$('fCategory').value) err = 'Please select a category.';
   if (err){
     $('formErr').textContent = err;
     $('formErr').className = 'err show';
@@ -1250,7 +1403,7 @@ window.askDelete = function(id){
     (e.name || e.category) + ', ' + fmt(e.amount) + ', ' + H.dateLabel(e.date);
   confirmModal('Sotti muche felben?',
     label + ' — ei entry ta muche felle Google Sheet thekeo muche jabe. Ferot ana jabe na.',
-    'Ha, Muche Felun',
+    'Yes, Delete',
     function(){
       H.entries = H.entries.filter(function(x){ return x.id !== id; });
       H.saveLocal();
@@ -1274,7 +1427,7 @@ function fillReportMonths(){
   H.entries.forEach(function(e){ keys[H.monthKey(e.date)] = true; });
   keys[H.monthKey(H.todayStr())] = true;
   var sorted = Object.keys(keys).sort().reverse();
-  var html = '<option value="all">Sob Mash Ekshathe</option>';
+  var html = '<option value="all">All Months</option>';
   sorted.forEach(function(k){
     html += '<option value="' + esc(k) + '">' + esc(H.monthLabel(k)) + '</option>';
   });
@@ -1299,7 +1452,8 @@ function breakdownHtml(list, keyFn, cssClass, emptyText){
     var w = Math.max(3, Math.round(r.total / max * 100));
     return '<div class="break-row"><div class="break-head">' +
       '<span class="nm">' + esc(r.name) + ' <span class="muted small">(' + pct + '%)</span></span>' +
-      '<span class="vl">' + esc(fmt(r.total)) + '</span></div>' +
+      '<span class="vl">' + esc(fmt(r.total)) + '</span>' +
+      '<button type="button" class="btn small-btn no-print" data-row-print="' + esc(r.name) + '">🖨 Print</button></div>' +
       '<div class="track"><div class="fill ' + cssClass + '" style="width:' + w + '%"></div></div></div>';
   }).join('');
 }
@@ -1315,23 +1469,22 @@ function renderReport(){
 
   $('rIncomeBy').innerHTML = breakdownHtml(
     list.filter(function(e){ return e.type === 'income'; }),
-    function(e){ return e.category; }, 'inc', 'Kono income nai');
+    function(e){ return H.normalizeCat(e.category); }, 'inc', 'No income');
   $('rExpenseBy').innerHTML = breakdownHtml(
     list.filter(function(e){ return e.type === 'expense'; }),
-    function(e){ return e.category; }, 'exp', 'Kono khoroch nai');
+    function(e){ return H.normalizeCat(e.category); }, 'exp', 'No expense');
   $('rBankBy').innerHTML = breakdownHtml(
     list.filter(function(e){ return e.type === 'expense'; }),
-    function(e){ return e.bank ? e.bank : 'Bank chara (Cash / Onno)'; },
-    'bank', 'Kono khoroch nai');
+    function(e){ return e.bank ? e.bank : 'No Bank (Cash / Other)'; },
+    'bank', 'No expense');
 
   var keys = {};
   H.entries.forEach(function(e){ keys[H.monthKey(e.date)] = true; });
   var sorted = Object.keys(keys).sort().reverse();
   if (!sorted.length){
-    $('rMonthTable').innerHTML = H.emptyHtml('Ekhono kono hisab nai',
-      'Entry likhle mash onujayi hisab ekhane dekhabe.');
+    $('rMonthTable').innerHTML = H.emptyHtml('No entries yet', 'Monthly summary will appear here after you add entries.');
   } else {
-    var html = '<table><thead><tr><th>Mash</th><th>Income</th><th>Khoroch</th><th>Balance</th></tr></thead><tbody>';
+    var html = '<table><thead><tr><th>Month</th><th>Income</th><th>Expense</th><th>Balance</th></tr></thead><tbody>';
     sorted.forEach(function(k){
       var mt = H.totals(H.entries.filter(function(e){ return H.monthKey(e.date) === k; }));
       html += '<tr><td>' + esc(H.monthLabel(k)) + '</td>' +
@@ -1340,11 +1493,24 @@ function renderReport(){
         '<td><b>' + esc(fmt(mt.balance)) + '</b></td></tr>';
     });
     var all = H.totals(H.entries);
-    html += '<tr class="total-row"><td>Mot</td><td>' + esc(fmt(all.income)) + '</td>' +
+    html += '<tr class="total-row"><td>Total</td><td>' + esc(fmt(all.income)) + '</td>' +
       '<td>' + esc(fmt(all.expense)) + '</td><td>' + esc(fmt(all.balance)) + '</td></tr>';
     html += '</tbody></table>';
     $('rMonthTable').innerHTML = html;
   }
+  ['rIncomeBy','rExpenseBy'].forEach(function(boxId){
+    var btns = $(boxId).querySelectorAll('[data-row-print]');
+    for (var i = 0; i < btns.length; i++){
+      btns[i].addEventListener('click', function(){
+        var catName = this.getAttribute('data-row-print');
+        var sub = reportEntries().filter(function(e){
+          return H.normalizeCat(e.category) === catName;
+        });
+        var v = $('reportMonth').value;
+        H.printEntries(catName, sub, v === 'all' ? 'All Months' : H.monthLabel(v));
+      });
+    }
+  });
 }
 window.renderReport = renderReport;
 $('reportMonth').addEventListener('change', renderReport);
@@ -1361,7 +1527,7 @@ $('csvBtn').addEventListener('click', function(){
   if (!list.length){ H.toast('Download korar moto kono entry nai.'); return; }
   var lines = [['Date','Type','Category','Name','BuildingCompany','Amount','PaymentMethod','Bank','Note'].join(',')];
   list.forEach(function(e){
-    lines.push([e.date, e.type === 'income' ? 'Income' : 'Khoroch', e.category,
+    lines.push([e.date, e.type === 'income' ? 'Income' : 'Expense', H.normalizeCat(e.category),
       e.name, e.place, e.amount, e.method, e.bank, e.note].map(csvCell).join(','));
   });
   var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -1369,7 +1535,7 @@ $('csvBtn').addEventListener('click', function(){
   var a = document.createElement('a');
   var v = $('reportMonth').value;
   a.href = url;
-  a.download = 'hisab-' + (v === 'all' ? 'sob-mash' : v) + '.csv';
+  a.download = 'hisab-' + (v === 'all' ? 'all-months' : v) + '.csv';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -1379,7 +1545,7 @@ $('csvBtn').addEventListener('click', function(){
 $('printBtn').addEventListener('click', function(){
   var v = $('reportMonth').value;
   $('printMeta').textContent =
-    (v === 'all' ? 'Sob Mash Ekshathe' : H.monthLabel(v)) +
+    (v === 'all' ? 'All Months' : H.monthLabel(v)) +
     ' • Print: ' + H.dateLabel(H.todayStr());
   window.print();
 });
