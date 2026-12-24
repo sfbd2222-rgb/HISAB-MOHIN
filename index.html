@@ -196,7 +196,7 @@
     display:flex;justify-content:center;padding:0 10px;pointer-events:none;
   }
   .nav-inner{
-    pointer-events:auto;display:grid;grid-template-columns:repeat(5,1fr);
+    pointer-events:auto;display:grid;grid-template-columns:repeat(6,1fr);
     width:100%;max-width:640px;background:var(--navy);border:1px solid var(--gold);
     border-radius:16px;box-shadow:0 8px 24px rgba(11,31,58,.35);overflow:hidden;
   }
@@ -279,6 +279,9 @@
   table.hisab-tbl td.dt{white-space:nowrap;font-weight:700}
   table.hisab-tbl td.act{white-space:nowrap}
   table.hisab-tbl .small-btn{padding:5px 9px;font-size:12px}
+
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .place-preview{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--green-bg);color:var(--green);font-weight:800;font-size:14px;word-break:break-word}
 </style>
 </head>
 <body>
@@ -365,14 +368,37 @@
         <label class="field"><span id="catLabel">Income Category</span>
           <select id="fCategory"></select>
         </label>
-        <div class="grid2">
-          <label class="field"><span id="nameLabel">Received From (Name)</span>
-            <input type="text" id="fName" placeholder="Person / company name" autocomplete="off">
-          </label>
-          <label class="field"><span>Building / Company</span>
-            <input type="text" id="fPlace" placeholder="e.g. Al Sadd Building" autocomplete="off">
-          </label>
+        <label class="field"><span id="nameLabel">Received From (Name)</span>
+          <input type="text" id="fName" placeholder="Person / company name" autocomplete="off">
+        </label>
+        <label class="field"><span>Building / Company</span>
+          <select id="fPlaceType">
+            <option value="building">Building</option>
+            <option value="company">Company Payment</option>
+          </select>
+        </label>
+        <div id="buildingFields">
+          <div class="grid3">
+            <label class="field"><span>Villa / Building No</span>
+              <input type="text" id="fVillaNo" list="villaList" placeholder="Select" autocomplete="off" inputmode="numeric">
+              <datalist id="villaList"></datalist>
+            </label>
+            <label class="field"><span>Room No</span>
+              <input type="text" id="fRoomNo" list="roomList" placeholder="Select" autocomplete="off">
+              <datalist id="roomList"></datalist>
+            </label>
+            <label class="field"><span>Room Size</span>
+              <select id="fRoomSize">
+                <option>1BHK</option>
+                <option>Studio</option>
+                <option>2BHK</option>
+                <option>3BHK</option>
+              </select>
+            </label>
+          </div>
+          <div class="place-preview" id="placePreview">Building No-__Room___</div>
         </div>
+        <input type="hidden" id="fPlace">
         <div class="grid2">
           <label class="field"><span>Payment Method</span>
             <select id="fMethod">
@@ -436,6 +462,9 @@
         <label class="field" style="margin:0"><span>Category</span>
           <select id="qCategory"><option value="">All Categories</option></select>
         </label>
+        <label class="field" style="margin:0"><span>Building</span>
+          <select id="qBuilding"><option value="">All Buildings</option></select>
+        </label>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px">
         <div class="totals" id="listTotals"></div>
@@ -443,6 +472,26 @@
       </div>
     </div>
     <div id="fullList"></div>
+  </section>
+
+  <!-- ============ BUILDING PROFIT ============ -->
+  <section class="page" id="page-building">
+    <h2 class="page-title">Building Profit</h2>
+    <div class="card">
+      <div class="filters">
+        <label class="field" style="margin:0"><span>Month</span>
+          <input type="month" id="bMonth">
+        </label>
+        <label class="field" style="margin:0"><span>&nbsp;</span>
+          <button type="button" class="btn" id="bAllMonths" style="width:100%">All Months</button>
+        </label>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <div class="totals" id="buildingTotals"></div>
+        <button type="button" class="btn small-btn" id="printBuildingSummary">🖨 Print All Buildings</button>
+      </div>
+    </div>
+    <div class="card"><div id="buildingProfitList"></div></div>
   </section>
 
   <!-- ============ REPORT ============ -->
@@ -465,6 +514,10 @@
     <div class="card">
       <h3>Income by Category</h3>
       <div id="rIncomeBy"></div>
+    </div>
+    <div class="card">
+      <h3>Income by Building</h3>
+      <div id="rIncomeBuilding"></div>
     </div>
     <div class="card">
       <h3>Expense by Category</h3>
@@ -549,6 +602,7 @@
     <button type="button" data-page="dashboard" class="active"><span class="nic">🏠</span>Dashboard</button>
     <button type="button" data-page="entry"><span class="nic">＋</span>Entry</button>
     <button type="button" data-page="list"><span class="nic">☰</span>List</button>
+    <button type="button" data-page="building"><span class="nic">🏢</span>Building</button>
     <button type="button" data-page="report"><span class="nic">📊</span>Report</button>
     <button type="button" data-page="setup"><span class="nic">⚙</span>Setup</button>
   </div>
@@ -857,6 +911,7 @@ function showPage(name){
   window.scrollTo(0, 0);
   if (name === 'report') renderReport();
   if (name === 'list') renderList();
+  if (name === 'building') renderBuilding();
   if (name === 'dashboard') renderDashboard();
 }
 var navBtns = document.querySelectorAll('.nav-inner button');
@@ -959,6 +1014,36 @@ function renderDashboard(){
 }
 
 /* ---------- List ---------- */
+function buildingKey(place){
+  var str = String(place || '').trim();
+  if (!str) return '';
+  if (/^company payment$/i.test(str)) return 'Company Payment';
+  var m = str.match(/Building No-?(\d+)/i) || str.match(/Villa\s*-?\s*(\d+)/i);
+  if (m){
+    var n = m[1];
+    return 'Building No-' + (n.length < 2 ? '0' : '') + n;
+  }
+  return str;
+}
+function fillBuildingFilter(){
+  var sel = $('qBuilding');
+  if (!sel) return;
+  var cur = sel.value;
+  var seen = {};
+  entries.forEach(function(e){
+    var k = buildingKey(e.place);
+    if (k) seen[k] = true;
+  });
+  var keys = Object.keys(seen).sort(function(a,b){
+    return a.localeCompare(b, undefined, { numeric: true });
+  });
+  var html = '<option value="">All Buildings</option>';
+  keys.forEach(function(k){
+    html += '<option value="' + esc(k) + '">' + esc(k) + '</option>';
+  });
+  sel.innerHTML = html;
+  sel.value = seen[cur] ? cur : '';
+}
 function fillCategoryFilter(){
   var sel = $('qCategory');
   var cur = sel.value;
@@ -1037,14 +1122,17 @@ function listCardHtml(title, list, cssClass){
     '</div>';
 }
 function renderList(){
+  fillBuildingFilter();
   var q = $('qSearch').value.trim().toLowerCase();
   var m = $('qMonth').value;
   var ty = $('qType').value;
   var cat = $('qCategory').value;
+  var bld = $('qBuilding').value;
   var list = sortedEntries(entries.filter(function(e){
     if (m && monthKey(e.date) !== m) return false;
     if (ty && e.type !== ty) return false;
     if (cat && normalizeCat(e.category) !== cat) return false;
+    if (bld && buildingKey(e.place) !== bld) return false;
     if (q){
       var hay = [e.name, e.place, e.bank, normalizeCat(e.category), e.note, e.method]
         .join(' ').toLowerCase();
@@ -1126,13 +1214,13 @@ function renderList(){
     });
   }
 }
-['qSearch','qMonth','qType','qCategory'].forEach(function(id){
+['qSearch','qMonth','qType','qCategory','qBuilding'].forEach(function(id){
   $(id).addEventListener('input', renderList);
   $(id).addEventListener('change', renderList);
 });
 $('clearFilters').addEventListener('click', function(){
   $('qSearch').value = ''; $('qMonth').value = '';
-  $('qType').value = ''; $('qCategory').value = '';
+  $('qType').value = ''; $('qCategory').value = ''; $('qBuilding').value = '';
   renderList();
 });
 var viewTabBtns = document.querySelectorAll('#viewTabs button');
@@ -1145,6 +1233,99 @@ for (var vt = 0; vt < viewTabBtns.length; vt++){
     renderList();
   });
 }
+
+
+/* ---------- Building Profit ---------- */
+function buildingGroups(list){
+  var groups = {};
+  list.forEach(function(e){
+    var k = buildingKey(e.place) || 'No Building';
+    if (!groups[k]) groups[k] = { name: k, income: 0, expense: 0, count: 0, entries: [] };
+    if (e.type === 'income') groups[k].income += Number(e.amount) || 0;
+    else groups[k].expense += Number(e.amount) || 0;
+    groups[k].count++;
+    groups[k].entries.push(e);
+  });
+  return Object.keys(groups).map(function(k){
+    var g = groups[k];
+    g.profit = g.income - g.expense;
+    return g;
+  }).sort(function(a,b){
+    return a.name.localeCompare(b.name, undefined, { numeric: true });
+  });
+}
+function buildingMonthList(){
+  var m = $('bMonth').value;
+  return entries.filter(function(e){ return !m || monthKey(e.date) === m; });
+}
+function renderBuilding(){
+  var list = buildingMonthList();
+  var groups = buildingGroups(list);
+  var t = totals(list);
+  $('buildingTotals').innerHTML =
+    '<span class="inc">Income: ' + esc(fmt(t.income)) + '</span>' +
+    '<span class="exp">Expense: ' + esc(fmt(t.expense)) + '</span>' +
+    '<span>Profit: ' + esc(fmt(t.balance)) + '</span>';
+  var box = $('buildingProfitList');
+  if (!groups.length){
+    box.innerHTML = emptyHtml('No building entries yet',
+      'Building select kore entry dile ekhane profit hisab dekhabe.');
+    return;
+  }
+  var rows = groups.map(function(g, i){
+    var pc = g.profit >= 0 ? 'inc' : 'exp';
+    return '<tr><td>' + (i+1) + '</td><td><b>' + esc(g.name) + '</b></td>' +
+      '<td class="amt inc">+' + esc(fmt(g.income)) + '</td>' +
+      '<td class="amt exp">−' + esc(fmt(g.expense)) + '</td>' +
+      '<td class="amt ' + pc + '">' + esc(fmt(g.profit)) + '</td>' +
+      '<td>' + g.count + '</td>' +
+      '<td class="act"><button type="button" class="btn small-btn" data-building-print="' +
+      esc(g.name) + '">🖨 Print</button></td></tr>';
+  }).join('');
+  box.innerHTML = '<div class="tbl-wrap"><table class="hisab-tbl"><thead><tr>' +
+    '<th>#</th><th>Building</th><th class="amt">Income</th><th class="amt">Expense</th>' +
+    '<th class="amt">Profit</th><th>Entries</th><th>Action</th></tr></thead><tbody>' +
+    rows + '</tbody></table></div>';
+  var btns = box.querySelectorAll('[data-building-print]');
+  for (var i = 0; i < btns.length; i++){
+    btns[i].addEventListener('click', function(){
+      var name = this.getAttribute('data-building-print');
+      var sub = buildingMonthList().filter(function(e){
+        return (buildingKey(e.place) || 'No Building') === name;
+      });
+      var m = $('bMonth').value;
+      printEntries(name + ' — Profit Hisab', sub, m ? monthLabel(m) : 'All Months');
+    });
+  }
+}
+function printBuildingSummary(){
+  var list = buildingMonthList();
+  var groups = buildingGroups(list);
+  var t = totals(list);
+  var m = $('bMonth').value;
+  var rows = groups.map(function(g, i){
+    return '<tr><td>' + (i+1) + '</td><td><b>' + esc(g.name) + '</b></td>' +
+      '<td class="amt">+' + esc(fmt(g.income)) + '</td>' +
+      '<td class="amt">−' + esc(fmt(g.expense)) + '</td>' +
+      '<td class="amt">' + esc(fmt(g.profit)) + '</td><td>' + g.count + '</td></tr>';
+  }).join('');
+  $('printArea').innerHTML =
+    '<h1>Hisab — Building Profit</h1>' +
+    '<div class="pmeta">' + esc(m ? monthLabel(m) : 'All Months') +
+    ' • Printed: ' + esc(dateLabel(todayStr())) + '</div>' +
+    '<table><thead><tr><th>#</th><th>Building</th><th class="amt">Income</th>' +
+    '<th class="amt">Expense</th><th class="amt">Profit</th><th>Entries</th></tr></thead>' +
+    '<tbody>' + (rows || '<tr><td colspan="6">No entries</td></tr>') + '</tbody></table>' +
+    '<div class="ptotal">Total Profit: ' + esc(fmt(t.balance)) + '</div>';
+  document.body.classList.add('printing-list');
+  window.print();
+}
+$('bMonth').addEventListener('change', renderBuilding);
+$('bAllMonths').addEventListener('click', function(){
+  $('bMonth').value = '';
+  renderBuilding();
+});
+$('printBuildingSummary').addEventListener('click', printBuildingSummary);
 
 /* ---------- Sync status UI ---------- */
 function updateSyncUi(){
@@ -1199,14 +1380,14 @@ window.__hisab = {
   set formType(v){ formType = v; },
   get editingId(){ return editingId; },
   set editingId(v){ editingId = v; },
-  INCOME_CATS: INCOME_CATS, EXPENSE_CATS: EXPENSE_CATS, normalizeCat: normalizeCat, normalizeDate: normalizeDate, cleanNote: cleanNote,
+  INCOME_CATS: INCOME_CATS, EXPENSE_CATS: EXPENSE_CATS, normalizeCat: normalizeCat, normalizeDate: normalizeDate, cleanNote: cleanNote, buildingKey: buildingKey,
   MONTHS: MONTHS, MONTHS_SHORT: MONTHS_SHORT,
   LS_URL: LS_URL,
   $: $, esc: esc, fmt: fmt, todayStr: todayStr, monthKey: monthKey,
   monthLabel: monthLabel, dateLabel: dateLabel, uid: uid,
   sortedEntries: sortedEntries, totals: totals, toast: toast,
   showPage: showPage, renderDashboard: renderDashboard,
-  renderList: renderList, fillCategoryFilter: fillCategoryFilter, printEntries: printEntries,
+  renderList: renderList, renderBuilding: renderBuilding, fillCategoryFilter: fillCategoryFilter, printEntries: printEntries,
   saveLocal: saveLocal, savePending: savePending, lsSet: lsSet,
   updateSyncUi: updateSyncUi, emptyHtml: emptyHtml
 };
@@ -1322,6 +1503,7 @@ function syncNow(showMsg){
 function renderAll(){
   H.renderDashboard();
   H.renderList();
+  if (H.renderBuilding) H.renderBuilding();
   renderReport();
   H.updateSyncUi();
 }
@@ -1346,9 +1528,84 @@ function setType(type){
 $('typeIncome').addEventListener('click', function(){ setType('income'); });
 $('typeExpense').addEventListener('click', function(){ setType('expense'); });
 
+
+/* ---------- Building / Company place ---------- */
+(function fillPlaceLists(){
+  var v = '', r = '', i;
+  for (i = 1; i <= 100; i++){
+    var n = (i < 10 ? '0' : '') + i;
+    v += '<option value="' + n + '">Building No-' + n + '</option>';
+  }
+  for (i = 1; i <= 50; i++){
+    var rn = (i < 10 ? '0' : '') + i;
+    r += '<option value="' + rn + '">Room ' + rn + '</option>';
+    if (i <= 30) r += '<option value="' + rn + 'A">Room ' + rn + 'A</option>';
+    if (i <= 30) r += '<option value="' + rn + 'B">Room ' + rn + 'B</option>';
+  }
+  $('villaList').innerHTML = v;
+  $('roomList').innerHTML = r;
+})();
+function padPlaceNo(v){
+  v = String(v || '').trim().toUpperCase().replace(/\s+/g, '');
+  var m = v.match(/^(\d+)([A-Z]*)$/);
+  if (m) return (m[1].length < 2 ? '0' : '') + m[1] + m[2];
+  return v;
+}
+function composePlace(){
+  if ($('fPlaceType').value === 'company'){
+    $('fPlace').value = 'Company Payment';
+    return 'Company Payment';
+  }
+  var villa = padPlaceNo($('fVillaNo').value);
+  var room = padPlaceNo($('fRoomNo').value);
+  var size = $('fRoomSize').value;
+  var place = '';
+  if (villa && room) place = 'Building No-' + villa + '_Room_' + room + '_' + size;
+  else if (villa) place = 'Building No-' + villa + '_' + size;
+  else if (room) place = 'Room_' + room + '_' + size;
+  /* Edit er somoy purano place thakle, dropdown na bodlale purano tai thakbe */
+  if (!place && $('fPlace').value && $('fPlace').value !== 'Company Payment'){
+    place = $('fPlace').value;
+  }
+  $('fPlace').value = place;
+  $('placePreview').textContent = place || 'Building No-__Room___';
+  return place;
+}
+function updatePlaceUi(){
+  var company = $('fPlaceType').value === 'company';
+  $('buildingFields').style.display = company ? 'none' : '';
+  composePlace();
+}
+function setPlaceFields(place){
+  place = String(place || '').trim();
+  $('fVillaNo').value = ''; $('fRoomNo').value = ''; $('fRoomSize').value = '1BHK';
+  if (/^company payment$/i.test(place)){
+    $('fPlaceType').value = 'company';
+    $('fPlace').value = 'Company Payment';
+  } else {
+    $('fPlaceType').value = 'building';
+    $('fPlace').value = place;
+    var m = place.match(/Building No-?(\d+)_Room_([0-9]+[A-Za-z]*)_(Studio|1BHK|2BHK|3BHK)/i);
+    if (!m) m = place.match(/Villa\s*-?\s*(\d+)[^0-9A-Za-z]+Room\s*-?\s*([0-9]+[A-Za-z]*)/i);
+    if (m){
+      $('fVillaNo').value = padPlaceNo(m[1]);
+      $('fRoomNo').value = padPlaceNo(m[2]);
+      if (m[3]) $('fRoomSize').value = m[3].toUpperCase() === 'STUDIO' ? 'Studio' : m[3].toUpperCase();
+      $('fPlace').value = '';
+    }
+  }
+  updatePlaceUi();
+}
+['fPlaceType','fVillaNo','fRoomNo','fRoomSize'].forEach(function(id){
+  $(id).addEventListener('input', updatePlaceUi);
+  $(id).addEventListener('change', updatePlaceUi);
+});
+
 function resetForm(keepType){
   H.editingId = null;
   $('entryForm').reset();
+  $('fPlace').value = '';
+  updatePlaceUi();
   $('fDate').value = H.todayStr();
   setType(keepType || 'income');
   $('entryTitle').textContent = 'New Entry';
@@ -1379,7 +1636,7 @@ window.startEdit = function(id){
   $('fAmount').value = e.amount;
   $('fCategory').value = H.normalizeCat(e.category);
   $('fName').value = e.name || '';
-  $('fPlace').value = e.place || '';
+  setPlaceFields(e.place || '');
   $('fMethod').value = e.method || 'Cash';
   $('fBank').value = e.bank || '';
   $('fNote').value = e.note || '';
@@ -1414,7 +1671,7 @@ $('entryForm').addEventListener('submit', function(ev){
     type: H.formType,
     category: $('fCategory').value,
     name: $('fName').value.trim(),
-    place: $('fPlace').value.trim(),
+    place: composePlace(),
     amount: Math.round(amount * 100) / 100,
     method: $('fMethod').value,
     bank: $('fBank').value.trim(),
@@ -1534,6 +1791,9 @@ function renderReport(){
   $('rIncomeBy').innerHTML = breakdownHtml(
     list.filter(function(e){ return e.type === 'income'; }),
     function(e){ return H.normalizeCat(e.category); }, 'inc', 'No income');
+  $('rIncomeBuilding').innerHTML = breakdownHtml(
+    list.filter(function(e){ return e.type === 'income'; }),
+    function(e){ return H.buildingKey(e.place) || 'No Building'; }, 'inc', 'No income');
   $('rExpenseBy').innerHTML = breakdownHtml(
     list.filter(function(e){ return e.type === 'expense'; }),
     function(e){ return H.normalizeCat(e.category); }, 'exp', 'No expense');
@@ -1561,6 +1821,17 @@ function renderReport(){
       '<td>' + esc(fmt(all.expense)) + '</td><td>' + esc(fmt(all.balance)) + '</td></tr>';
     html += '</tbody></table>';
     $('rMonthTable').innerHTML = html;
+  }
+  var bBtns = $('rIncomeBuilding').querySelectorAll('[data-row-print]');
+  for (var bi = 0; bi < bBtns.length; bi++){
+    bBtns[bi].addEventListener('click', function(){
+      var bName = this.getAttribute('data-row-print');
+      var sub = reportEntries().filter(function(e){
+        return e.type === 'income' && (H.buildingKey(e.place) || 'No Building') === bName;
+      });
+      var v = $('reportMonth').value;
+      H.printEntries(bName + ' — Income', sub, v === 'all' ? 'All Months' : H.monthLabel(v));
+    });
   }
   ['rIncomeBy','rExpenseBy'].forEach(function(boxId){
     var btns = $(boxId).querySelectorAll('[data-row-print]');
