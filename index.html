@@ -389,7 +389,8 @@
             </label>
             <label class="field"><span>Room Size</span>
               <select id="fRoomSize">
-                <option>1BHK</option>
+                <option>Full Building</option>
+                <option selected>1BHK</option>
                 <option>Studio</option>
                 <option>2BHK</option>
                 <option>3BHK</option>
@@ -1560,7 +1561,10 @@ function composePlace(){
   var room = padPlaceNo($('fRoomNo').value);
   var size = $('fRoomSize').value;
   var place = '';
-  if (villa && room) place = 'Building No-' + villa + '_Room_' + room + '_' + size;
+  if (size === 'Full Building'){
+    place = villa ? 'Building No-' + villa + '_Full_Building' : 'Full Building';
+  }
+  else if (villa && room) place = 'Building No-' + villa + '_Room_' + room + '_' + size;
   else if (villa) place = 'Building No-' + villa + '_' + size;
   else if (room) place = 'Room_' + room + '_' + size;
   /* Edit er somoy purano place thakle, dropdown na bodlale purano tai thakbe */
@@ -1574,6 +1578,10 @@ function composePlace(){
 function updatePlaceUi(){
   var company = $('fPlaceType').value === 'company';
   $('buildingFields').style.display = company ? 'none' : '';
+  var full = $('fRoomSize').value === 'Full Building';
+  $('fRoomNo').disabled = full;
+  $('fRoomNo').placeholder = full ? 'Lagbe na' : 'Select';
+  if (full) $('fRoomNo').value = '';
   composePlace();
 }
 function setPlaceFields(place){
@@ -1585,6 +1593,14 @@ function setPlaceFields(place){
   } else {
     $('fPlaceType').value = 'building';
     $('fPlace').value = place;
+    var mf = place.match(/Building No-?(\d+)_Full_Building/i);
+    if (mf){
+      $('fVillaNo').value = padPlaceNo(mf[1]);
+      $('fRoomSize').value = 'Full Building';
+      $('fPlace').value = '';
+      updatePlaceUi();
+      return;
+    }
     var m = place.match(/Building No-?(\d+)_Room_([0-9]+[A-Za-z]*)_(Studio|1BHK|2BHK|3BHK)/i);
     if (!m) m = place.match(/Villa\s*-?\s*(\d+)[^0-9A-Za-z]+Room\s*-?\s*([0-9]+[A-Za-z]*)/i);
     if (m){
